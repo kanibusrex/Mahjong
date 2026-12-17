@@ -329,6 +329,11 @@ const BP={2:[[20,15],[20,37]],3:[[20,15],[13,37],[27,37]],4:[[13,15],[27,15],[13
 const BH={2:16,3:16,4:16,5:14,6:16,7:11,8:16,9:11};
 const BRed={5:[2],7:[0],9:[1,4,7]};
 const NUM='一二三四五六七八九',WIND='東南西北',FL='梅蘭菊竹',SE='春夏秋冬',SC=[g,r,'var(--co)',b];
+const SEM=[
+  c=>ln('M20 29V15',c,1.6)+`<path d="M20 22C14 22 10.5 18 10.5 13.5C16 13.5 20 16.5 20 22Z" fill="${c}"/><path d="M20 18.5C25.5 18.5 29.5 14.5 29.5 9.5C23.5 9.5 20 13 20 18.5Z" fill="${c}"/><circle cx="20" cy="13.6" r="2.3" fill="var(--cp)"/>`,
+  c=>`<circle cx="20" cy="18" r="5.6" fill="${c}"/>`+[0,45,90,135,180,225,270,315].map(a=>`<path d="M20 9.2V5.6" transform="rotate(${a} 20 18)" stroke-width="2" stroke-linecap="round" style="fill:none;stroke:${c}"/>`).join(''),
+  c=>`<path d="M20 6L22 10.5L25.5 9L24.5 13.5L29.5 12.5L28 16L30 17.5L25 21L26 23.5L21 22.5L20.6 23H19.4L19 22.5L14 23.5L15 21L10 17.5L12 16L10.5 12.5L15.5 13.5L14.5 9L18 10.5Z" fill="${c}"/>`+ln('M20 22.5V28',c,1.4)+ln('M20 22V9.5M20 20L26.5 13.5M20 20L13.5 13.5',T,.7),
+  c=>[0,60,120].map(a=>`<g transform="rotate(${a} 20 18)" stroke-width="1.7" stroke-linecap="round" style="fill:none;stroke:${c}"><path d="M20 7.5V28.5M16.8 9.8L20 12.6L23.2 9.8M16.8 26.2L20 23.4L23.2 26.2"/></g>`).join('')+`<circle cx="20" cy="18" r="2" fill="${c}"/>`];
 function art(f){
   if(f===0){let s='';for(let i=0;i<16;i++){const a=i*Math.PI/8;s+=`<circle cx="${(20+14*Math.cos(a)).toFixed(2)}" cy="${(26+14*Math.sin(a)).toFixed(2)}" r="2.3" fill="${g}"/>`}
     return s+`<circle cx="20" cy="26" r="11.3" fill="${b}"/><circle cx="20" cy="26" r="9.2" fill="${T}"/><circle cx="20" cy="26" r="7.6" fill="${r}"/><circle cx="20" cy="26" r="4.8" fill="${T}"/><circle cx="20" cy="26" r="3.2" fill="${g}"/><circle cx="20" cy="26" r="1.1" fill="${T}"/>`}
@@ -347,13 +352,14 @@ function art(f){
   if(f===32)return `<circle cx="20" cy="26" r="15.5" fill="${g}" opacity=".13"/><circle cx="20" cy="26" r="15.5" stroke-width="2.4" style="fill:none;stroke:${g}"/>`+tx('發',20,33.6,20.5,g);
   if(f===33)return `<rect x="6.5" y="7" width="27" height="38" rx="3.5" stroke-width="2.8" style="fill:none;stroke:${b}"/><rect x="10.3" y="10.8" width="19.4" height="30.4" rx="1.6" stroke-width="1.1" style="fill:none;stroke:${b}"/>`;
   if(f<38){const k=f-34;return flower(k)+tx(FL[k],37.5,11.5,8.5,C.r,'end')}
-  const k=f-38;return tx(SE[k],20,40,32,SC[k]);
+  // Seasons: a small emblem above the character, so each reads by shape: sprout, sun, maple leaf, snowflake
+  const k=f-38;return `<g transform="translate(20 15) scale(1.05) translate(-20 -18)">${SEM[k](SC[k])}</g>`+tx(SE[k],20,47.8,19,SC[k]);
 }
 const LBL=f=>f<9?`${f+1} DOT`:f<18?`${f-8} BAM`:f<27?`${f-17} CHR`:f<31?['EAST','SOUTH','WEST','NORTH'][f-27]:f<34?['RED','GREEN','WHITE'][f-31]:f<38?'FLOWER':'SEASON';
 // Corner index, as on Western sets: number for suits, flowers and seasons; E S W N for winds
 const IDX=f=>f<27?String(f%9+1):f<31?'ESWN'[f-27]:f<34?'':f<38?String(f-33):String(f-37);
 const WC=['var(--cg)','var(--cr)','var(--cb)','var(--ck)'];// traditional compass colours: east green, south red, west blue-white, north black
-const IDC=f=>f<27?'var(--ck)':f<31?WC[f-27]:f<38?'var(--cr)':'var(--cb)';
+const IDC=f=>f<27?'var(--ck)':f<31?WC[f-27]:f<38?'var(--cr)':SC[f-38];
 const svgF=(f,lab)=>{let a=art(f).replace(/ fill="([^"]+)"/g,' style="fill:$1"');
   if(!lab&&f>30&&f<34)a=[`<rect x="2.8" y="3.2" width="6" height="6" rx=".8" style="fill:var(--cr)"/>`,`<circle cx="5.8" cy="6.2" r="3.2" style="fill:var(--cg)"/>`,`<rect x="3.6" y="2.6" width="4.4" height="7.2" rx=".7" stroke-width="1.4" style="fill:none;stroke:var(--cb)"/>`][f-31]+`<g transform="translate(4.6 5.6) scale(.885)">${a}</g>`;
   if(!lab&&IDX(f))a=`<text x="2.6" y="9.4" font-size="8.4" font-weight="700" style="font-family:Sora,system-ui,sans-serif;fill:${IDC(f)}">${IDX(f)}</text><g transform="translate(4.6 5.6) scale(.885)">${a}</g>`;
