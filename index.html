@@ -349,7 +349,7 @@ function art(f){
     ln('M14.4 7.8C14 5.4 13 3.6 11.2 2.6M15.6 8.2C16.4 5.6 17.6 4.2 19.4 3.6M13.2 8.4C11.8 6.6 10 5.8 8.2 6',r,1)+`<circle cx="11.2" cy="2.6" r="1.1" fill="${r}"/><circle cx="19.4" cy="3.6" r="1.1" fill="${r}"/><circle cx="8.2" cy="6" r="1.1" fill="${r}"/>`+
     `<circle cx="14" cy="12" r="4.6" fill="${g}"/><path d="M9.9 10.9L5.4 12.5L9.9 13.9Z" fill="var(--cy)"/><circle cx="12.7" cy="11.1" r="1.35" fill="${T}"/><circle cx="12.5" cy="11.1" r=".65" fill="var(--ck)"/>`;
     return BP[n].map((p,i)=>stick(p[0],p[1],BH[n],(BRed[n]||[]).includes(i)?r:g)).join('')}
-  if(f<27)return tx(NUM[f-18],20,24,22,C.k)+tx('萬',20,47,17,r);
+  if(f<27)return tx(NUM[f-18],20.5,26,25,C.k)+tx('萬',20.5,48,16,r);
   // Winds: a compass. Hollow ticks mark the four points and a coloured arrowhead points the wind's own way (E right, S down, W left, N up)
   if(f<31){const k=f-27,P=[[35.6,27,0],[20,46.4,90],[4.4,27,180],[20,7.6,270]],tick=([x,y])=>`<circle cx="${x}" cy="${y}" r="1.5" stroke-width=".9" style="fill:none;stroke:${C.n};opacity:.55"/>`,[x,y,a]=P[[0,1,2,3][k]];
     return P.filter((_,i)=>i!==k).map(tick).join('')+
@@ -369,7 +369,9 @@ const WC=['var(--cg)','var(--cr)','var(--cb)','var(--ck)'];// traditional compas
 const IDC=f=>f<27?'var(--ck)':f<31?WC[f-27]:f<38?FC[f-34]:SC[f-38];
 const svgF=(f,lab)=>{let a=art(f).replace(/ fill="([^"]+)"/g,' style="fill:$1"');
   if(!lab&&f>30&&f<34)a=[`<rect x="2.8" y="3.2" width="6" height="6" rx=".8" style="fill:var(--cr)"/>`,`<circle cx="5.8" cy="6.2" r="3.2" style="fill:var(--cg)"/>`,`<rect x="3.6" y="2.6" width="4.4" height="7.2" rx=".7" stroke-width="1.4" style="fill:none;stroke:var(--cb)"/>`][f-31]+`<g transform="translate(4.6 5.6) scale(.885)">${a}</g>`;
-  if(!lab&&IDX(f))a=`<text x="2.6" y="9.4" font-size="8.4" font-weight="700" style="font-family:Sora,system-ui,sans-serif;fill:${IDC(f)}">${IDX(f)}</text><g transform="translate(4.6 5.6) scale(.885)">${a}</g>`;
+  // Characters: the corner number sits in a red seal, so the suit and its value read at a glance
+  if(!lab&&f>17&&f<27)a=`<rect x="1.8" y="2.2" width="8.6" height="10" rx="1.8" style="fill:var(--cr)"/><text x="6.1" y="10.4" text-anchor="middle" font-size="8.8" font-weight="700" style="font-family:Sora,system-ui,sans-serif;fill:var(--tile)">${f-17}</text><g transform="translate(4.6 5.6) scale(.885)">${a}</g>`;
+  else if(!lab&&IDX(f))a=`<text x="2.6" y="9.4" font-size="8.4" font-weight="700" style="font-family:Sora,system-ui,sans-serif;fill:${IDC(f)}">${IDX(f)}</text><g transform="translate(4.6 5.6) scale(.885)">${a}</g>`;
   return `<svg viewBox="1 1 38 50" aria-hidden="true">${lab?`<text x="20" y="8.2" text-anchor="middle" font-size="6.6" font-weight="600" letter-spacing=".3" style="font-family:Sora,system-ui,sans-serif;fill:var(--lab)">${LBL(f)}</text><g transform="translate(3.6 9) scale(.82)">${a}</g>`:a}</svg>`};
 const FACES=[[],[]];for(let f=0;f<42;f++){FACES[0][f]=svgF(f,0);FACES[1][f]=svgF(f,1)}
 let FACE=FACES[0];
