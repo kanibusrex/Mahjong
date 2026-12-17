@@ -7,7 +7,7 @@ A single-file mahjong solitaire game: match free pairs of tiles to clear the boa
 - Hint, undo and shuffle: hints follow a winning path found by a built-in solver
 - Dead-end warning: tells you the moment a move makes the board unwinnable, and how many moves to undo
 - Your game is saved as you play: close the tab and pick up where you left off
-- Settings live in a slide-out panel (a bottom sheet on phones) with swatches, tile previews and switches
+- Settings live in a slide-out lacquer cabinet (a bottom sheet on phones) with a rosewood edge, gold-character section heads, key-fret dividers, red lacquer choices and brass switches
 - Pause (button or `P`) hides the board and stops the clock; restart the same deal any time
 - Rosewood action buttons with red seal characters (提 Hint, 悔 Undo, 洗 Shuffle, 新 New), brass round buttons and red lacquer card buttons
 - A raised rosewood table rim with brass corner studs around four table surfaces (Jade, Midnight, Lacquer, Slate), four realistic tile sets with traditional coloured backs (Ivory on jade, Bone on bamboo amber, Onyx on cinnabar, Crystal on blue) and optional English tile labels; pausing turns every tile face down

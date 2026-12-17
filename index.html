@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700&display=swap&text=一二三四五六七八九萬東南西北中發梅蘭菊竹春夏秋冬麻將提悔洗新停和" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700&display=swap&text=一二三四五六七八九萬東南西北中發梅蘭菊竹春夏秋冬麻將提悔洗新停和設局桌牌樂助" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--felt:#0f4a3a;--deep:#0a3327;--line:#2a6b55;--back:#2e8a66;--ink:#f3ecd9;--soft:#b9cfc3;--gold:#e8b84a;--red:#d9483b;--ivory:#fbf6ea;
 --back2:#1f6a4d;
@@ -179,6 +179,44 @@ input[type=range]{width:190px;accent-color:var(--gold);height:30px}
 .dh{padding:8px 16px 4px 20px}.dh h2{font-size:26px}.dbody{padding:0 20px calc(20px + var(--safe-bottom))}
 .row select{min-width:0;max-width:56vw}input[type=range]{width:52vw}.keys{display:none}
 }
+/* Traditional settings cabinet: black lacquer with a rosewood edge and brass studs, a red seal by the title,
+   gold characters on section heads, key-fret dividers, lacquer and brass controls, and shortcut keys drawn as tiny tiles */
+.drawer{--rim:12px;background:radial-gradient(ellipse 120% 60% at 30% 0%,rgba(255,235,200,.07),rgba(0,0,0,0) 60%),var(--tex),linear-gradient(180deg,#1d1512,#120c0a);background-size:100% 100%,320px 320px,100% 100%;
+border-left:var(--rim) solid transparent}
+.drawer::after{content:'';position:absolute;top:0;bottom:0;left:calc(-1*var(--rim));width:var(--rim);pointer-events:none;
+box-shadow:inset -1px 0 0 rgba(232,184,74,.55),inset 1px 0 0 rgba(255,214,170,.25),inset -3px 0 4px rgba(0,0,0,.35)}
+.drawer::after{--stud:radial-gradient(circle at 38% 34%,#fff4c8 0,#f0cf7a 22%,#c69236 52%,#7c5318 78%,rgba(0,0,0,0) 90%);
+background:var(--stud) center 14px/9px 9px no-repeat,var(--stud) center calc(100% - 14px)/9px 9px no-repeat,var(--woodv) 0 0/360px 360px,linear-gradient(90deg,#4a2211,#7e3e22 45%,#5a2914)}
+.dh h2{display:flex;align-items:center;gap:12px}
+.dseal{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:5px;font:700 20px/1 'Noto Serif SC',serif;color:#fbefd8;-webkit-text-fill-color:#fbefd8;
+background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.18),rgba(255,255,255,0) 45%),#b3322a;box-shadow:inset 0 0 0 2px #b3322a,inset 0 0 0 3px rgba(251,239,216,.85),0 2px 6px rgba(0,0,0,.4);transform:rotate(-3deg)}
+.dbody section{border-top:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='9'%3E%3Cpath d='M0 8H12M9.5 8V1H2.5V5.5H7V3.2' fill='none' stroke='%23d9b768' stroke-width='1.1'/%3E%3C/svg%3E") 0 0/12px 9px repeat-x;padding-top:22px;opacity:1}
+.dbody section:first-child{background:none;padding-top:10px}
+.dbody h3{display:flex;align-items:center;gap:9px;color:#d9b768}
+.dbody h3::before{content:attr(data-c);display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font:700 14px/1 'Noto Serif SC',serif;letter-spacing:0;color:#2b1a06;
+background:radial-gradient(circle at 35% 28%,#fff3c4 0,#f2d27e 30%,#c9973c 70%,#8a6020 100%);box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.drawer .seg{background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.15)),var(--wood),#4a2211;background-size:100% 100%,360px 360px;border:1px solid #8a6020;box-shadow:inset 0 2px 5px rgba(0,0,0,.6)}
+.drawer .seg button{color:#e9d6b0}
+.drawer .seg button[aria-pressed=true]{color:#fbe7b0;text-shadow:0 1px 0 rgba(0,0,0,.35);background:radial-gradient(ellipse 90% 70% at 35% 0%,rgba(255,255,255,.22),rgba(255,255,255,0) 60%),linear-gradient(180deg,#c23a2f,#9c2a22 60%,#82211a);
+box-shadow:inset 0 0 0 1px #82211a,inset 0 0 0 2px rgba(243,210,124,.65),0 2px 5px rgba(0,0,0,.45)}
+.drawer .sw button{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(0,0,0,.2));border:1px solid rgba(201,151,60,.35);color:#cdbb98}
+.drawer .sw button[aria-pressed=true]{color:#fbe7b0;border-color:#e3b25a;background:linear-gradient(180deg,rgba(232,184,74,.14),rgba(232,184,74,.04));box-shadow:inset 0 0 0 1px rgba(255,236,180,.25),0 0 0 2px rgba(179,50,42,.85),0 0 0 3.5px rgba(232,184,74,.5)}
+.drawer .switch{background:linear-gradient(180deg,rgba(0,0,0,.4),rgba(0,0,0,.15)),#3a1c0e;border:1px solid #8a6020;box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
+.drawer .switch::after{background:radial-gradient(circle at 35% 28%,#fff3c4 0,#f2d27e 26%,#c9973c 62%,#8a6020 100%);box-shadow:0 1px 3px rgba(0,0,0,.55),inset 0 0 0 1px rgba(122,85,24,.5)}
+.drawer .switch:checked,.drawer .switch[aria-pressed=true]{background:radial-gradient(ellipse 90% 70% at 35% 0%,rgba(255,255,255,.2),rgba(255,255,255,0) 60%),linear-gradient(180deg,#c23a2f,#8e261e);border-color:#e3b25a}
+.drawer select{color:#f6e7c8;border:1px solid #b8873a;background-color:#5e2c17;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23e8b84a' stroke-width='1.6'/%3E%3C/svg%3E"),linear-gradient(180deg,rgba(255,226,180,.12),rgba(0,0,0,.15)),var(--wood);
+background-size:12px 8px,100% 100%,360px 360px;box-shadow:inset 0 0 0 2px #3c1b0c,inset 0 0 0 3px rgba(232,184,74,.45)}
+.drawer select option{background:#2a1408;color:#f6e7c8}
+.drawer input[type=range]{accent-color:#c23a2f}
+.keys kbd{color:#1d1d1b;border:0;border-radius:4px;background:linear-gradient(145deg,#fffdf4,#efe4c8);box-shadow:inset 0 -1px 0 rgba(0,0,0,.08),1px 1px 0 #e1d3b0,2px 2px 0 var(--tb1),3px 3px 0 var(--tb2)}
+@media (max-width:699px){
+.drawer{border-left:0;border-top:var(--rim) solid transparent;padding-left:var(--safe-left)}
+.drawer::after{top:calc(-1*var(--rim));bottom:auto;left:0;right:0;width:auto;height:var(--rim);border-radius:24px 24px 0 0;
+background:var(--stud) 22px center/8px 8px no-repeat,var(--stud) calc(100% - 22px) center/8px 8px no-repeat,var(--wood) 0 0/360px 360px,linear-gradient(180deg,#7e3e22,#5a2914);
+box-shadow:inset 0 -1px 0 rgba(232,184,74,.55),inset 0 1px 0 rgba(255,214,170,.3)}
+.drawer::before{background:rgba(232,184,74,.45)}
+}
 </style>
 <header>
 <div class="top">
@@ -203,25 +241,25 @@ input[type=range]{width:190px;accent-color:var(--gold);height:30px}
 </header>
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="opts" role="dialog" aria-modal="true" aria-labelledby="optsH">
-<div class="dh"><h2 id="optsH">Settings</h2><button id="bOptsX" class="ib" aria-label="Close settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="dh"><h2 id="optsH"><span class="dseal" aria-hidden="true">設</span>Settings</h2><button id="bOptsX" class="ib" aria-label="Close settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div class="dbody">
-<section><h3>Game</h3>
+<section><h3 data-c="局">Game</h3>
 <div class="row"><span>Mode</span><div class="seg" role="group" aria-label="Mode"><button id="mDaily" aria-pressed="true">Daily</button><button id="mRandom" aria-pressed="false">Random</button></div></div>
 <div class="row"><span>Layout</span><div class="seg" role="group" aria-label="Layout" id="laySeg"><button data-v="turtle" aria-pressed="false">Turtle<small>144</small></button><button data-v="tower" aria-pressed="false">Tower<small>82</small></button></div>
 <select id="lay" hidden><option value="turtle">Turtle · 144</option><option value="tower">Tower · 82</option></select></div>
 </section>
-<section><h3>Table</h3><div class="sw" id="tblSw"></div>
+<section><h3 data-c="桌">Table</h3><div class="sw" id="tblSw"></div>
 <select id="tbl" hidden><option value="jade">Jade</option><option value="midnight">Midnight</option><option value="lacquer">Lacquer</option><option value="slate">Slate</option></select></section>
-<section><h3>Tiles</h3><div class="sw" id="tlsSw"></div>
+<section><h3 data-c="牌">Tiles</h3><div class="sw" id="tlsSw"></div>
 <select id="tls" hidden><option value="ivory">Ivory</option><option value="bone">Bone</option><option value="dark">Onyx</option><option value="crystal">Crystal</option></select>
 <label class="row"><span>Tile labels<small>Small English names on each tile</small></span><input type="checkbox" class="switch" id="lbl"></label></section>
-<section><h3>Sound</h3>
+<section><h3 data-c="樂">Sound</h3>
 <div class="row"><span>Music</span><button id="bMus" class="switch" aria-pressed="false" aria-label="Music"></button></div>
 <div class="row"><span>Song</span><select id="song" aria-label="Song"></select></div>
 <div class="row"><span>Volume</span><input type="range" id="vol" min="0" max="100" step="1" value="60" aria-label="Music volume"></div>
 <div class="row"><span>Tile sounds</span><button id="bSfx" class="switch" aria-pressed="true" aria-label="Tile sounds"></button></div>
 </section>
-<section><h3>Assists</h3>
+<section><h3 data-c="助">Assists</h3>
 <label class="row"><span>Dim blocked tiles<small>Shade tiles you can't take yet</small></span><input type="checkbox" class="switch" id="dim"></label>
 <label class="row"><span>Dead-end warning<small>Tell me when the board can't be cleared</small></span><input type="checkbox" class="switch" id="warn"></label>
 <p class="keys"><kbd>H</kbd>hint &nbsp; <kbd>U</kbd>undo &nbsp; <kbd>P</kbd>pause &nbsp; <kbd>Esc</kbd>close</p>
