@@ -30,6 +30,9 @@
 --engrave:drop-shadow(0 .6px 0 rgba(255,255,255,.95)) drop-shadow(0 -.45px .15px rgba(70,45,10,.4));
 --glow:0 0 0 transparent;--sel-tint:rgba(255,200,60,.26);--hint-tint:rgba(70,165,255,.34);
 --cb:#1f5fa8;--cg:#1d8758;--cr:#c9302c;--ck:#1d1d1b;--cn:#1d2b5c;--co:#c9771a;--cp:#d14b7a;--cy:#d99a1e;--lab:#6b5d40;--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--safe-left:env(safe-area-inset-left,0px);--safe-right:env(safe-area-inset-right,0px)}
+:root{--light:radial-gradient(ellipse 70% 55% at 50% 42%,rgba(255,250,225,.08),rgba(255,250,225,0) 70%),radial-gradient(ellipse 120% 100% at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.4) 100%);--tex:none}
+:root[data-table=midnight]{--light:linear-gradient(160deg,rgba(150,180,255,.07),rgba(150,180,255,0) 40%),radial-gradient(ellipse 70% 55% at 50% 42%,rgba(200,215,255,.07),rgba(200,215,255,0) 70%),radial-gradient(ellipse 120% 100% at 50% 45%,rgba(0,0,0,0) 50%,rgba(0,0,0,.45) 100%)}
+:root[data-table=lacquer]{--light:radial-gradient(ellipse 60% 35% at 50% 8%,rgba(255,225,200,.12),rgba(255,225,200,0) 70%),linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,235,220,.05) 42%,rgba(255,255,255,0) 54%),radial-gradient(ellipse 120% 100% at 50% 45%,rgba(0,0,0,0) 50%,rgba(20,0,0,.45) 100%)}
 :root[data-table=midnight]{--felt:#16284a;--deep:#0d1a33;--line:#2f4a7a;--back:#3d68b0;--back2:#2a4c88;--soft:#b6c3dc}
 :root[data-table=lacquer]{--felt:#5a1a1a;--deep:#3b0e0f;--line:#7d3434;--back:#b5473b;--back2:#8a2f27;--soft:#dcbcb6}
 :root[data-table=slate]{--felt:#2a2d33;--deep:#1b1d21;--line:#474b55;--back:#6b7280;--back2:#4d535d;--soft:#c3c7cf}
@@ -47,6 +50,7 @@
 --engrave:drop-shadow(0 0 .7px rgba(255,255,255,.95)) drop-shadow(0 .8px .6px rgba(25,65,135,.38));--glow:0 0 14px rgba(150,205,255,.28);
 --sel-tint:rgba(255,215,90,.3);--hint-tint:rgba(80,180,255,.3);
 --cb:#1c5bd4;--cg:#079a70;--cr:#d8244f;--ck:#1d2b4b;--cn:#28379a;--co:#d9821f;--cp:#d23b86;--cy:#e3a614;--lab:#3b5c86}
+body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--light),var(--tex);background-size:100% 100%,100% 100%,100% 100%,320px 320px}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overscroll-behavior:none}
 body{margin:0;background:var(--felt);color:var(--ink);font:16px/1.5 Sora,system-ui,-apple-system,sans-serif;overflow-x:clip;min-height:100dvh;touch-action:manipulation;-webkit-text-size-adjust:100%}
@@ -59,7 +63,7 @@ button.hot{background:var(--gold);color:#3a2a05;border-color:var(--gold)}
 </head>
 <body>
 <style>
-header{background:var(--deep);padding:calc(10px + var(--safe-top)) 16px 12px;padding-left:calc(16px + var(--safe-left));padding-right:calc(16px + var(--safe-right))}
+header{background:var(--tex),var(--deep);background-size:320px 320px;padding:calc(10px + var(--safe-top)) 16px 12px;padding-left:calc(16px + var(--safe-left));padding-right:calc(16px + var(--safe-right))}
 .top{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
 .brand{display:flex;align-items:baseline;gap:10px}
 .brand b{font-family:'Noto Serif SC',serif;font-size:32px;line-height:1.05;color:var(--gold)}
@@ -91,7 +95,7 @@ header{padding:calc(6px + var(--safe-top)) 12px 8px;padding-left:calc(12px + var
 .opts summary::after{content:'▾';margin-left:6px;font-size:12px}.opts[open] summary::after{content:'▴'}
 .ob{padding-bottom:10px;gap:10px}
 .sp{display:none}
-.act{position:fixed;left:0;right:0;bottom:0;z-index:9999;background:var(--deep);padding:10px 12px calc(10px + var(--safe-bottom));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;box-shadow:0 -6px 20px rgba(0,0,0,.35);border-top:1px solid var(--line)}
+.act{position:fixed;left:0;right:0;bottom:0;z-index:9999;background:var(--tex),var(--deep);background-size:320px 320px;padding:10px 12px calc(10px + var(--safe-bottom));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;box-shadow:0 -6px 20px rgba(0,0,0,.35);border-top:1px solid var(--line)}
 .act button{min-height:52px;font-size:15px;font-weight:600;border-radius:14px}
 main{padding:6px 2px 0}
 .note{position:fixed;left:max(12px,var(--safe-left));right:max(12px,var(--safe-right));bottom:calc(78px + var(--safe-bottom));z-index:9998;margin:0;background:rgba(6,30,23,.96);color:var(--ink);border-radius:14px;padding:12px 16px;font-size:14px;opacity:0;transform:translateY(10px);transition:opacity .25s,transform .25s;pointer-events:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 4px 16px rgba(0,0,0,.3)}
@@ -602,7 +606,18 @@ $('bPause').onclick=()=>setPause(true);$('pResume').onclick=()=>setPause(false);
 function setMode(m){saveGame();mode=m;$('mDaily').setAttribute('aria-pressed',m==='daily');$('mRandom').setAttribute('aria-pressed',m==='random');store.set('mode',m);newGame()}
 $('mDaily').onclick=()=>setMode('daily');$('mRandom').onclick=()=>setMode('random');
 $('lay').onchange=()=>{saveGame();store.set('layout',$('lay').value);newGame()};
-function applyLook(){const r=document.documentElement;r.dataset.table=$('tbl').value;r.dataset.tiles=$('tls').value;
+// Table surfaces: seamless noise tiles, each layer adding matched dark and light flecks
+const nz=layers=>{let d='',g='';layers.forEach((L,k)=>{const a=L.a,tb=`<feTurbulence type='fractalNoise' baseFrequency='${L.f}' numOctaves='${L.o}' seed='${L.s}' stitchTiles='stitch'/>`;
+  d+=`<filter id='d${k}' x='0' y='0' width='100%' height='100%'>${tb}<feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ${a} 0 0 0 ${-a*.55}'/></filter><filter id='l${k}' x='0' y='0' width='100%' height='100%'>${tb}<feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 ${-a} 0 0 0 ${a*.45}'/></filter>`;
+  g+=`<rect width='320' height='320' filter='url(#d${k})'/><rect width='320' height='320' filter='url(#l${k})'/>`});
+  return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320'>${d}${g}</svg>`)}")`};
+const TEX={
+  jade:nz([{f:'1.7',o:2,a:.5,s:2},{f:'.012',o:3,a:.22,s:7}]),            // baize felt: fine fibres + soft cloudiness
+  midnight:nz([{f:'1.9',o:2,a:.4,s:3},{f:'.02',o:2,a:.15,s:4}]),       // velvet: very fine pile
+  lacquer:nz([{f:'.004 .6',o:2,a:.22,s:9},{f:'.005 .04',o:2,a:.13,s:5}]),  // lacquer: long brushed grain
+  slate:nz([{f:'.03',o:4,a:.2,s:3},{f:'.006 .045',o:3,a:.2,s:8},{f:'1.5',o:2,a:.4,s:6}])             // stone: mottling + speckle
+};
+function applyLook(){const r=document.documentElement;r.style.setProperty('--tex',TEX[$('tbl').value]||'none');r.dataset.table=$('tbl').value;r.dataset.tiles=$('tls').value;
   document.querySelector('meta[name=theme-color]').content=getComputedStyle(r).getPropertyValue('--deep').trim()}
 $('tbl').onchange=()=>{store.set('table',$('tbl').value);applyLook()};
 $('tls').onchange=()=>{store.set('tiles',$('tls').value);applyLook()};
