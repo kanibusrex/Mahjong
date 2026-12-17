@@ -9,6 +9,6 @@ A single-file mahjong solitaire game: match free pairs of tiles to clear the boa
 - Pause (button or `P`) hides the board and stops the clock; restart the same deal any time
 - Four table colours (Jade, Midnight, Lacquer, Slate), four realistic tile sets (Ivory, Bone with bamboo backs, Onyx, Crystal) and optional English tile labels
 - Matched pairs glide together and burst; the win card sums up hints, shuffles, streak and best time
-- Calm generated background music and soft tile sounds (Web Audio, no audio files)
+- Four calm generated songs (Jade Garden, Mountain Rain, Lantern Festival, Moonlit Water) and soft tile sounds (Web Audio, no audio files)
 
 Play it: https://kanibusrex.github.io/mahjong/
