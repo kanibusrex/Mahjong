@@ -21,14 +21,32 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700&display=swap&text=一二三四五六七八九萬東南西北中發梅蘭菊竹春夏秋冬麻將" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--felt:#0f4a3a;--deep:#0a3327;--line:#2a6b55;--back:#2e8a66;--ink:#f3ecd9;--soft:#b9cfc3;--gold:#e8b84a;--red:#d9483b;--ivory:#fbf6ea;
---tile:#fdfaf2;--tile-in:#e2d8c2;--tile-side:#e0d3b4;--tile-sel:#fff1bd;--tile-hint:#bfe6ff;
+--back2:#1f6a4d;
+/* Tile set: face, cut-out fill, edge layers, bevel, glaze, carved-ink effect */
+--face:linear-gradient(145deg,#fffdf8 0%,#fbf6e9 42%,#f0e7d0 100%);--tile:#faf5e8;
+--e1:#ece1c7;--e2:#d3c39c;--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .15 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+--bevel:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 1.5px rgba(110,88,45,.22),inset 0 0 0 .5px rgba(150,128,85,.3);
+--gloss:linear-gradient(155deg,rgba(255,255,255,.75) 0%,rgba(255,255,255,.2) 20%,rgba(255,255,255,0) 38%),radial-gradient(130% 70% at 75% 118%,rgba(95,72,30,.13),rgba(95,72,30,0) 62%);
+--engrave:drop-shadow(0 .6px 0 rgba(255,255,255,.95)) drop-shadow(0 -.45px .15px rgba(70,45,10,.4));
+--glow:0 0 0 transparent;--sel-tint:rgba(255,200,60,.26);--hint-tint:rgba(70,165,255,.34);
 --cb:#1f5fa8;--cg:#1d8758;--cr:#c9302c;--ck:#1d1d1b;--cn:#1d2b5c;--co:#c9771a;--cp:#d14b7a;--cy:#d99a1e;--lab:#6b5d40;--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--safe-left:env(safe-area-inset-left,0px);--safe-right:env(safe-area-inset-right,0px)}
-:root[data-table=midnight]{--felt:#16284a;--deep:#0d1a33;--line:#2f4a7a;--back:#3d68b0;--soft:#b6c3dc}
-:root[data-table=lacquer]{--felt:#5a1a1a;--deep:#3b0e0f;--line:#7d3434;--back:#b5473b;--soft:#dcbcb6}
-:root[data-table=slate]{--felt:#2a2d33;--deep:#1b1d21;--line:#474b55;--back:#6b7280;--soft:#c3c7cf}
-:root[data-tiles=bone]{--tile:#f3e6c8;--tile-in:#dcc89c;--tile-side:#cdb683;--tile-sel:#ffe7a1;--lab:#6b5530}
-:root[data-tiles=dark]{--tile:#262d2b;--tile-in:#3a4441;--tile-side:#161b1a;--tile-sel:#4d4420;--tile-hint:#24506b;
+:root[data-table=midnight]{--felt:#16284a;--deep:#0d1a33;--line:#2f4a7a;--back:#3d68b0;--back2:#2a4c88;--soft:#b6c3dc}
+:root[data-table=lacquer]{--felt:#5a1a1a;--deep:#3b0e0f;--line:#7d3434;--back:#b5473b;--back2:#8a2f27;--soft:#dcbcb6}
+:root[data-table=slate]{--felt:#2a2d33;--deep:#1b1d21;--line:#474b55;--back:#6b7280;--back2:#4d535d;--soft:#c3c7cf}
+:root[data-tiles=bone]{--face:linear-gradient(145deg,#fcf3dc 0%,#f2e3c1 48%,#e2cd9f 100%);--tile:#f1e2c0;--e1:#dfc999;--e2:#c6a974;--back:#a8743a;--back2:#7d521f;--lab:#6b5530;
+--bevel:inset 1px 1px 0 rgba(255,250,235,.9),inset -1px -1px 1.5px rgba(100,70,25,.28),inset 0 0 0 .5px rgba(140,105,50,.35)}
+:root[data-tiles=dark]{--face:linear-gradient(145deg,#3d4a46 0%,#28312e 45%,#1a201e 100%);--tile:#28302e;--e1:#1c2321;--e2:#121715;
+--bevel:inset 1px 1px 0 rgba(255,255,255,.16),inset -1px -1px 1.5px rgba(0,0,0,.45),inset 0 0 0 .5px rgba(0,0,0,.5);
+--gloss:linear-gradient(155deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.05) 24%,rgba(255,255,255,0) 40%),linear-gradient(120deg,rgba(255,255,255,0) 55%,rgba(255,255,255,.07) 62%,rgba(255,255,255,0) 70%);
+--engrave:drop-shadow(0 .6px 0 rgba(0,0,0,.65)) drop-shadow(0 -.4px 0 rgba(255,255,255,.2));--hint-tint:rgba(70,165,255,.28);
 --cb:#6aa8ff;--cg:#4fc98a;--cr:#ff6b5e;--ck:#ece4cf;--cn:#a9b9ff;--co:#f0a24a;--cp:#f07aa6;--cy:#f0c050;--lab:#b9b19c}
+:root[data-tiles=crystal]{--face:linear-gradient(150deg,rgba(255,255,255,.99) 0%,rgba(226,240,253,.97) 36%,rgba(200,225,249,.955) 62%,rgba(234,245,255,.98) 100%);
+--tile:rgba(236,246,255,.97);--e1:rgba(205,229,250,.92);--e2:rgba(160,204,242,.9);--back:rgba(118,178,234,.88);--back2:rgba(78,142,212,.88);--grain:none;
+--bevel:inset 1px 1px 0 #fff,inset -1px -1px 1.5px rgba(70,130,205,.4),inset 0 0 7px rgba(135,188,242,.55),inset 0 0 0 .5px rgba(120,175,235,.6);
+--gloss:linear-gradient(118deg,rgba(255,255,255,0) 20%,rgba(255,255,255,.8) 28%,rgba(255,255,255,0) 38%,rgba(255,255,255,0) 57%,rgba(255,255,255,.45) 62%,rgba(255,255,255,0) 68%),radial-gradient(55% 35% at 22% 10%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%),radial-gradient(90% 60% at 85% 110%,rgba(120,180,245,.35),rgba(120,180,245,0) 65%),linear-gradient(135deg,rgba(255,140,200,0) 68%,rgba(255,150,205,.2) 76%,rgba(150,215,255,.22) 84%,rgba(150,255,200,.18) 91%,rgba(255,240,150,.12) 96%,rgba(255,255,255,0) 100%);
+--engrave:drop-shadow(0 0 .7px rgba(255,255,255,.95)) drop-shadow(0 .8px .6px rgba(25,65,135,.38));--glow:0 0 14px rgba(150,205,255,.28);
+--sel-tint:rgba(255,215,90,.3);--hint-tint:rgba(80,180,255,.3);
+--cb:#1c5bd4;--cg:#079a70;--cr:#d8244f;--ck:#1d2b4b;--cn:#28379a;--co:#d9821f;--cp:#d23b86;--cy:#e3a614;--lab:#3b5c86}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overscroll-behavior:none}
 body{margin:0;background:var(--felt);color:var(--ink);font:16px/1.5 Sora,system-ui,-apple-system,sans-serif;overflow-x:clip;min-height:100dvh;touch-action:manipulation;-webkit-text-size-adjust:100%}
@@ -92,7 +110,7 @@ main{padding:6px 2px 0}
 <div class="aud"><button id="bMus" aria-pressed="false">Music</button><input type="range" id="vol" min="0" max="100" step="1" value="60" aria-label="Music volume"><button id="bSfx" aria-pressed="true">Sounds</button></div>
 <label class="ck"><input type="checkbox" id="dim"> Dim blocked</label>
 <select id="tbl" aria-label="Table colour"><option value="jade">Jade table</option><option value="midnight">Midnight table</option><option value="lacquer">Lacquer table</option><option value="slate">Slate table</option></select>
-<select id="tls" aria-label="Tile style"><option value="ivory">Ivory tiles</option><option value="bone">Bone tiles</option><option value="dark">Dark tiles</option></select>
+<select id="tls" aria-label="Tile style"><option value="ivory">Ivory tiles</option><option value="bone">Bone tiles</option><option value="dark">Onyx tiles</option><option value="crystal">Crystal tiles</option></select>
 <label class="ck"><input type="checkbox" id="lbl"> Tile labels</label>
 </div></details>
 <span class="sp"></span>
@@ -104,17 +122,25 @@ main{padding:6px 2px 0}
 main{padding:18px 12px calc(28px + var(--safe-bottom))}
 #stage{position:relative;max-width:1240px;margin:0 auto;touch-action:manipulation}
 #board{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
-.t{position:absolute;width:46px;height:62px;border-radius:7px;background:var(--tile);cursor:pointer;padding:2px;
-box-shadow:inset 0 0 0 1px var(--tile-in),2px 2px 0 var(--tile-side),4px 4px 0 var(--back),5px 7px 10px rgba(0,0,0,.28);
-transition:transform .12s ease,background .12s,filter .18s;touch-action:manipulation;-webkit-user-select:none;user-select:none}
-.t svg{display:block;width:100%;height:100%;pointer-events:none}
-.t.sel{background:var(--tile-sel);transform:translate(-2px,-5px) scale(1.04);box-shadow:inset 0 0 0 3px #d99a1e,2px 2px 0 var(--tile-side),4px 4px 0 var(--back),6px 12px 16px rgba(0,0,0,.38);z-index:99999!important}
+/* A tile is a face layer on a coloured backing, lit from the top left: bevel, stacked edge layers, then contact and ambient shadows */
+.t{position:absolute;width:46px;height:62px;border-radius:7px;background:var(--grain),var(--face);background-size:96px 96px,100% 100%;cursor:pointer;padding:2px;
+--edges:1px 1px 0 var(--e1),2px 2px 0 var(--e1),3px 3px 0 var(--e2),4px 4px 0 var(--back),5px 5px 0 var(--back2);
+box-shadow:var(--bevel),var(--edges),6px 7px 4px rgba(0,0,0,.26),9px 13px 16px rgba(0,0,0,.2),var(--glow);
+transition:transform .12s ease,filter .18s,box-shadow .12s;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.t::before,.t::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+.t::before{background:var(--gloss)}
+.t::after{transition:background .12s,box-shadow .12s}
+.t svg{display:block;width:100%;height:100%;pointer-events:none;filter:var(--engrave)}
+.t.sel{transform:translate(-2px,-5px) scale(1.04);box-shadow:var(--bevel),var(--edges),8px 11px 6px rgba(0,0,0,.3),12px 20px 22px rgba(0,0,0,.28),var(--glow);z-index:99999!important}
+.t.sel::after{background:var(--sel-tint);box-shadow:inset 0 0 0 2.5px #d99a1e,inset 0 0 8px rgba(217,154,30,.5)}
+.t.hint::after{animation:glow .85s ease-in-out 3}
+@keyframes glow{50%{background:var(--hint-tint);box-shadow:inset 0 0 0 2px rgba(60,150,240,.8)}}
 .t.blk{filter:brightness(.58) saturate(.65)}
 .t.hint{animation:pulse .85s ease-in-out 3}
 .t.go{pointer-events:none}
 .t.off{display:none}
 .t.shake{animation:shake .28s}
-@keyframes pulse{50%{background:var(--tile-hint);transform:translate(-2px,-4px) scale(1.03)}}
+@keyframes pulse{50%{transform:translate(-2px,-4px) scale(1.03)}}
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .note{max-width:1240px;margin:14px auto 0;text-align:center;font-size:14px;color:var(--soft);min-height:21px}
 .note b{color:var(--gold);font-weight:600}
@@ -139,7 +165,7 @@ main{padding:4px 0 calc(90px + var(--safe-bottom))}
 .card .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .card button{background:var(--felt);border-color:var(--felt);min-height:48px;border-radius:14px;font-weight:600;padding:0 18px}
 .card button.alt{background:transparent;color:var(--felt);border:1.5px solid var(--felt)}
-.rain{position:absolute;top:-80px;width:38px;height:51px;border-radius:6px;background:var(--tile);box-shadow:2px 2px 0 var(--back);animation:fall linear forwards;pointer-events:none}
+.rain{position:absolute;top:-80px;width:38px;height:51px;border-radius:6px;background:var(--grain),var(--face);background-size:96px 96px,100% 100%;box-shadow:var(--bevel),1px 1px 0 var(--e1),2px 2px 0 var(--e2),3px 3px 0 var(--back),4px 4px 0 var(--back2);animation:fall linear forwards;pointer-events:none}
 @keyframes fall{to{transform:translateY(120vh) rotate(var(--r))}}
 @media (max-width:699px){
 .card{padding:24px 20px;border-radius:20px;max-width:min(360px,92vw)}

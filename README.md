@@ -7,7 +7,7 @@ A single-file mahjong solitaire game: match free pairs of tiles to clear the boa
 - Hint, undo and shuffle
 - Your game is saved as you play: close the tab and pick up where you left off
 - Pause (button or `P`) hides the board and stops the clock; restart the same deal any time
-- Four table colours (Jade, Midnight, Lacquer, Slate), three tile styles (Ivory, Bone, Dark) and optional English tile labels
+- Four table colours (Jade, Midnight, Lacquer, Slate), four realistic tile sets (Ivory, Bone with bamboo backs, Onyx, Crystal) and optional English tile labels
 - Matched pairs glide together and burst; the win card sums up hints, shuffles, streak and best time
 - Calm generated background music and soft tile sounds (Web Audio, no audio files)
 
