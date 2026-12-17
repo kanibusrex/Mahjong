@@ -339,8 +339,9 @@ function art(f){
     return BP[n].map((p,i)=>stick(p[0],p[1],BH[n],(BRed[n]||[]).includes(i)?r:g)).join('')}
   if(f<27)return tx(NUM[f-18],20,24,22,C.k)+tx('萬',20,47,17,r);
   if(f<31)return tx(WIND[f-27],20,39,32,C.n);
-  if(f===31)return tx('中',20,40,34,r);
-  if(f===32)return tx('發',20,40,34,g);
+  // Dragons: each has its own frame shape as well as its colour (square red, round green, tall blue), so they differ even to colour-blind eyes
+  if(f===31)return `<rect x="5.5" y="10" width="29" height="31" rx="2.2" fill="${r}" opacity=".13"/><rect x="5.5" y="10" width="29" height="31" rx="2.2" stroke-width="2.4" style="fill:none;stroke:${r}"/>`+tx('中',20,34.8,25,r);
+  if(f===32)return `<circle cx="20" cy="26" r="15.5" fill="${g}" opacity=".13"/><circle cx="20" cy="26" r="15.5" stroke-width="2.4" style="fill:none;stroke:${g}"/>`+tx('發',20,33.6,20.5,g);
   if(f===33)return `<rect x="6.5" y="7" width="27" height="38" rx="3.5" stroke-width="2.8" style="fill:none;stroke:${b}"/><rect x="10.3" y="10.8" width="19.4" height="30.4" rx="1.6" stroke-width="1.1" style="fill:none;stroke:${b}"/>`;
   if(f<38){const k=f-34;return flower(k)+tx(FL[k],37.5,11.5,8.5,C.r,'end')}
   const k=f-38;return tx(SE[k],20,40,32,SC[k]);
@@ -350,6 +351,7 @@ const LBL=f=>f<9?`${f+1} DOT`:f<18?`${f-8} BAM`:f<27?`${f-17} CHR`:f<31?['EAST',
 const IDX=f=>f<27?String(f%9+1):f<31?'ESWN'[f-27]:f<34?'':f<38?String(f-33):String(f-37);
 const IDC=f=>f<27?'var(--ck)':f<31?'var(--cn)':f<38?'var(--cr)':'var(--cb)';
 const svgF=(f,lab)=>{let a=art(f).replace(/ fill="([^"]+)"/g,' style="fill:$1"');
+  if(!lab&&f>30&&f<34)a=[`<rect x="2.8" y="3.2" width="6" height="6" rx=".8" style="fill:var(--cr)"/>`,`<circle cx="5.8" cy="6.2" r="3.2" style="fill:var(--cg)"/>`,`<rect x="3.6" y="2.6" width="4.4" height="7.2" rx=".7" stroke-width="1.4" style="fill:none;stroke:var(--cb)"/>`][f-31]+`<g transform="translate(4.6 5.6) scale(.885)">${a}</g>`;
   if(!lab&&IDX(f))a=`<text x="2.6" y="9.4" font-size="8.4" font-weight="700" style="font-family:Sora,system-ui,sans-serif;fill:${IDC(f)}">${IDX(f)}</text><g transform="translate(4.6 5.6) scale(.885)">${a}</g>`;
   return `<svg viewBox="1 1 38 50" aria-hidden="true">${lab?`<text x="20" y="8.2" text-anchor="middle" font-size="6.6" font-weight="600" letter-spacing=".3" style="font-family:Sora,system-ui,sans-serif;fill:var(--lab)">${LBL(f)}</text><g transform="translate(3.6 9) scale(.82)">${a}</g>`:a}</svg>`};
 const FACES=[[],[]];for(let f=0;f<42;f++){FACES[0][f]=svgF(f,0);FACES[1][f]=svgF(f,1)}
