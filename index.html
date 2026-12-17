@@ -113,6 +113,7 @@ main{padding:6px 2px 0}
 <select id="lay" aria-label="Layout"><option value="turtle">Turtle · 144</option><option value="tower">Tower · 82</option></select>
 <div class="aud"><button id="bMus" aria-pressed="false">Music</button><select id="song" aria-label="Song"></select><input type="range" id="vol" min="0" max="100" step="1" value="60" aria-label="Music volume"><button id="bSfx" aria-pressed="true">Sounds</button></div>
 <label class="ck"><input type="checkbox" id="dim"> Dim blocked</label>
+<label class="ck"><input type="checkbox" id="warn"> Dead-end warning</label>
 <select id="tbl" aria-label="Table colour"><option value="jade">Jade table</option><option value="midnight">Midnight table</option><option value="lacquer">Lacquer table</option><option value="slate">Slate table</option></select>
 <select id="tls" aria-label="Tile style"><option value="ivory">Ivory tiles</option><option value="bone">Bone tiles</option><option value="dark">Onyx tiles</option><option value="crystal">Crystal tiles</option></select>
 <label class="ck"><input type="checkbox" id="lbl"> Tile labels</label>
@@ -473,12 +474,58 @@ function fit(){
 function movesList(){const fr=S.map((_,i)=>i).filter(i=>alive[i]&&free(i,alive));const out=[];
   for(let x=0;x<fr.length;x++)for(let y=x+1;y<fr.length;y++)if(key(faces[fr[x]])===key(faces[fr[y]]))out.push([fr[x],fr[y]]);return out}
 
+// ---- Solver: depth-first search for a full clear, run in a Web Worker ----
+// Matching tiles only ever frees others, so when every remaining tile of a kind is free, taking them is always
+// safe and needs no branching. A last pair where one tile sits (even indirectly) under the other can never be taken.
+function solveCore(top,lft,rgt,alive0,keys,budget){
+  const N=alive0.length,al=Uint8Array.from(alive0,v=>v?1:0),rem=new Int16Array(64),byKind=[];let left=0;
+  for(let i=0;i<N;i++){(byKind[keys[i]]=byKind[keys[i]]||[]).push(i);if(al[i]){rem[keys[i]]++;left++}}
+  const above=[];for(let i=0;i<N;i++){const st=[...top[i]],seen=new Set();while(st.length){const j=st.pop();if(!seen.has(j)){seen.add(j);st.push(...top[j])}}above[i]=seen}
+  const w=new Float32Array(N);for(let j=0;j<N;j++){top[j].forEach(i=>w[i]+=2);lft[j].forEach(i=>w[i]+=.5);rgt[j].forEach(i=>w[i]+=.5)}
+  const free=i=>{for(const j of top[i])if(al[j])return false;let l=false;for(const j of lft[i])if(al[j]){l=true;break}if(!l)return true;for(const j of rgt[i])if(al[j])return false;return true};
+  const sk=()=>{let s='';for(let i=0;i<N;i+=16){let v=0;for(let j=0;j<16&&i+j<N;j++)if(al[i+j])v|=1<<j;s+=String.fromCharCode(v)}return s};
+  const seen=new Set(),path=[];let nodes=0;
+  const take=(a,b)=>{al[a]=al[b]=0;rem[keys[a]]-=2;left-=2;path.push([a,b])};
+  const put=(a,b)=>{al[a]=al[b]=1;rem[keys[a]]+=2;left+=2;path.pop()};
+  function dfs(){
+    const forced=[];let again=true;
+    while(again){again=false;for(let k=0;k<byKind.length;k++){if(!byKind[k]||rem[k]<2)continue;const fr=byKind[k].filter(i=>al[i]&&free(i));
+      if(fr.length===rem[k]){for(let q=0;q<fr.length;q+=2){take(fr[q],fr[q+1]);forced.push([fr[q],fr[q+1]])}again=true}}}
+    const undoForced=()=>{for(let q=forced.length-1;q>=0;q--)put(...forced[q])};
+    if(left===0)return true;
+    for(let k=0;k<byKind.length;k++)if(byKind[k]&&rem[k]===2){const t=byKind[k].filter(i=>al[i]);if(above[t[0]].has(t[1])||above[t[1]].has(t[0])){undoForced();return false}}
+    const key=sk();if(seen.has(key)){undoForced();return false}
+    if(++nodes>budget)throw 'budget';
+    const c=[];for(let k=0;k<byKind.length;k++){if(!byKind[k]||rem[k]<2)continue;const fr=byKind[k].filter(i=>al[i]&&free(i));
+      for(let x=0;x<fr.length;x++)for(let y=x+1;y<fr.length;y++)c.push([fr[x],fr[y],w[fr[x]]+w[fr[y]]+(rem[k]===2?3:0)])}
+    c.sort((p,q)=>q[2]-p[2]);
+    for(const [a,b] of c){take(a,b);if(dfs())return true;put(a,b)}
+    seen.add(key);undoForced();return false}
+  try{return dfs()?{status:'win',move:path[0]||null}:{status:'dead'}}catch(e){return{status:'unknown'}}
+}
+const SOLVER_URL=(()=>{try{return URL.createObjectURL(new Blob([`${solveCore};onmessage=e=>{const d=e.data;postMessage({id:d.id,...solveCore(d.top,d.lft,d.rgt,d.alive,d.keys,d.budget)})}`],{type:'text/javascript'}))}catch(e){return null}})();
+let solver=null,solverBusy=false,anaId=0,ana=null,solv=[],hintWanted=false,hintT;
+function analyze(){
+  const id=++anaId;ana=null;if(!S||done)return;
+  if(solverBusy&&solver){solver.terminate();solver=null}
+  if(!solver&&SOLVER_URL){try{solver=new Worker(SOLVER_URL);solver.onmessage=e=>onAna(e.data)}catch(e){solver=null}}
+  const msg={id,top,lft,rgt,alive:alive.slice(),keys:faces.map(key),budget:150000};
+  if(solver){solverBusy=true;solver.postMessage(msg)}
+  else setTimeout(()=>{if(id===anaId)onAna({id,...solveCore(top,lft,rgt,msg.alive,msg.keys,15000)})},30)}
+function undoNeeded(){for(let h=hist.length-1;h>=0;h--)if(solv[h]==='win'||h===0)return hist.length-h;return 0}
+const deadMsg=n=>`<b>Dead end.</b> This board can't be cleared from here. Undo ${n} move${n===1?'':'s'} to get back on a winning path, or shuffle.`;
+function onAna(r){if(r.id!==anaId)return;solverBusy=false;ana=r;solv[hist.length]=r.status;
+  if(r.status==='dead'&&!done){$('bUndo').classList.toggle('hot',hist.length>0);if($('warn').checked&&!hintWanted){note(deadMsg(undoNeeded()),9000);haptic('error')}}
+  if(hintWanted){hintWanted=false;clearTimeout(hintT);showHint()}}
+
 function update(){
+  solv.length=Math.min(solv.length,hist.length);$('bUndo').classList.remove('hot');
   const dim=$('dim').checked;els.forEach((e,i)=>{if(!alive[i])return;e.classList.toggle('blk',dim&&!free(i,alive))});
   const left=alive.filter(Boolean).length/2;$('pr').textContent=left;const mv=movesList();$('mv').textContent=mv.length;
   $('bShuf').classList.toggle('hot',left>0&&mv.length===0);
   if(left>0&&mv.length===0)note('No moves left. Tap <b>Shuffle</b> to re-deal the remaining tiles.');
   if(left===0&&!done)win();
+  analyze();
 }
 
 let noteT;function note(h,ms=5000){const n=$('note');n.innerHTML=h;n.classList.add('show');clearTimeout(noteT);noteT=setTimeout(()=>n.classList.remove('show'),ms)}
@@ -573,8 +620,17 @@ boardEl.addEventListener('click',ev=>{
 });
 
 function undo(){if(!hist.length||done||paused)return;SND.tick(.7);const p=hist.pop();p.forEach(k=>{const e=els[k];alive[k]=true;clearTimeout(e._t);e._anim?.cancel();e._anim=null;e.style.zIndex=e.dataset.z;e.classList.remove('go','off')});if(sel!==null){els[sel].classList.remove('sel');sel=null}update();saveGame()}
-function hint(){if(done||paused)return;const mv=movesList();if(!mv.length){note('No moves left. Tap <b>Shuffle</b> to re-deal the remaining tiles.');return}
-  hints++;SND.chime();const p=mv[Math.floor(Math.random()*mv.length)];p.forEach(k=>{els[k].classList.remove('hint');void els[k].offsetWidth;els[k].classList.add('hint')});saveGame()}
+// Hints follow the solver's winning line; on a dead end they say how far to undo instead
+function hint(){if(done||paused)return;
+  if(ana||!solver){showHint();return}
+  hintWanted=true;clearTimeout(hintT);hintT=setTimeout(()=>{if(hintWanted){hintWanted=false;showHint()}},1500)}
+function showHint(){if(done||paused)return;
+  if(ana&&ana.status==='dead'){const n=undoNeeded();if(hist.length){$('bUndo').classList.add('hot');note(deadMsg(n),9000)}else note('<b>Dead end.</b> Tap <b>Shuffle</b> to re-deal the remaining tiles.',9000);SND.deny();return}
+  const mv=movesList();if(!mv.length){note('No moves left. Tap <b>Shuffle</b> to re-deal the remaining tiles.');return}
+  let p=ana&&ana.status==='win'&&ana.move&&alive[ana.move[0]]&&alive[ana.move[1]]?ana.move:null;
+  if(!p){const wt=i=>S.reduce((n,_,j)=>n+(alive[j]&&(top[j].includes(i)?2:lft[j].includes(i)||rgt[j].includes(i)?.5:0)),0);
+    p=mv.map(m=>[m,wt(m[0])+wt(m[1])]).sort((a,b)=>b[1]-a[1])[0][0]}
+  hints++;SND.chime();p.forEach(k=>{els[k].classList.remove('hint');void els[k].offsetWidth;els[k].classList.add('hint')});saveGame()}
 function shuffle(){if(done||paused)return;const idx=S.map((_,i)=>i).filter(i=>alive[i]);if(!idx.length)return;
   const by={};idx.forEach(i=>{(by[key(faces[i])]=by[key(faces[i])]||[]).push(faces[i])});const pairs=[];Object.values(by).forEach(a=>{for(let k=0;k<a.length;k+=2)pairs.push([a[k],a[k+1]])});
   const fc=deal(idx,pairs,Math.random);if(!fc)return;idx.forEach(i=>{faces[i]=fc[i];els[i].innerHTML=FACE[fc[i]];els[i].setAttribute('aria-label',NAME(fc[i]))});
@@ -622,6 +678,7 @@ function applyLook(){const r=document.documentElement;r.style.setProperty('--tex
 $('tbl').onchange=()=>{store.set('table',$('tbl').value);applyLook()};
 $('tls').onchange=()=>{store.set('tiles',$('tls').value);applyLook()};
 $('lbl').onchange=()=>{store.set('labels',$('lbl').checked);FACE=FACES[$('lbl').checked?1:0];sel=null;build();update()};
+$('warn').onchange=()=>store.set('warn',$('warn').checked);
 $('dim').onchange=()=>{store.set('dim',$('dim').checked);update()};
 $('bHint').onclick=hint;$('bUndo').onclick=undo;$('bShuf').onclick=shuffle;$('bNew').onclick=()=>newGame(true);
 document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT')return;
@@ -643,7 +700,7 @@ if(wantMusic)document.addEventListener('pointerdown',function f(ev){document.rem
 document.addEventListener('visibilitychange',()=>{if(!SND.AC)return;if(document.hidden)SND.AC.suspend().catch(()=>{});else SND.AC.resume().catch(()=>{})});
 const syncOpts=()=>{if(innerWidth>=700)$('opts').open=true};syncOpts();addEventListener('resize',syncOpts);
 const sl=store.get('layout');$('lay').value=sl||(innerWidth<700?'tower':'turtle');
-$('dim').checked=store.get('dim')??innerWidth<700;
+$('dim').checked=store.get('dim')??innerWidth<700;$('warn').checked=store.get('warn')??true;
 $('tbl').value=store.get('table')||'jade';$('tls').value=store.get('tiles')||'ivory';$('lbl').checked=store.get('labels')===true;
 FACE=FACES[$('lbl').checked?1:0];applyLook();
 mode=store.get('mode')||'daily';$('mDaily').setAttribute('aria-pressed',mode==='daily');$('mRandom').setAttribute('aria-pressed',mode==='random');
