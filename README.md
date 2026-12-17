@@ -12,7 +12,7 @@ A single-file mahjong solitaire game: match free pairs of tiles to clear the boa
 - Rosewood action buttons with red seal characters (提 Hint, 悔 Undo, 洗 Shuffle, 新 New), brass round buttons and red lacquer card buttons
 - A raised rosewood table rim with brass corner studs around four table surfaces (Jade, Midnight, Lacquer, Slate), four realistic tile sets with traditional coloured backs (Ivory on jade, Bone on bamboo amber, Onyx on cinnabar, Crystal on blue) and optional English tile labels; pausing turns every tile face down
 - Traditional tile markings (coin dots, split-cane bamboo, a crested peacock perched on bamboo for the one of bamboo, painted flowers in their own colours: pink plum, violet orchid, gold chrysanthemum, green bamboo) with small corner indices (1–9, E S W N) so every tile reads at a glance (characters show their number in a red seal, dots in a blue one, bamboo in a green one; bamboo sticks use the traditional green, blue and red, and the eight forms an M over a W); each dragon has its own frame shape (square red, round green, tall white) so they differ even without colour; each wind has a compass arrow pointing its own way (E right, S down, W left, N up); each season has its own emblem (spring sprout, summer sun, autumn maple leaf, winter snowflake)
-- Matched pairs glide together and burst; the win card sums up hints, shuffles, streak and best time
+- Matched pairs glide together and burst; a win unrolls a hanging scroll on crimson, stamped with a red 和 seal, with hints, shuffles, streak and best time on little ivory tiles
 - Four calm generated songs (Jade Garden, Mountain Rain, Lantern Festival, Moonlit Water) and soft tile sounds (Web Audio, no audio files)
 
 Play it: https://kanibusrex.github.io/mahjong/
