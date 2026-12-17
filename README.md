@@ -7,6 +7,7 @@ A single-file mahjong solitaire game: match free pairs of tiles to clear the boa
 - Hint, undo and shuffle: hints follow a winning path found by a built-in solver
 - Dead-end warning: tells you the moment a move makes the board unwinnable, and how many moves to undo
 - Your game is saved as you play: close the tab and pick up where you left off
+- Settings live in a slide-out panel (a bottom sheet on phones) with swatches, tile previews and switches
 - Pause (button or `P`) hides the board and stops the clock; restart the same deal any time
 - Four table colours (Jade, Midnight, Lacquer, Slate), four realistic tile sets (Ivory, Bone with bamboo backs, Onyx, Crystal) and optional English tile labels
 - Matched pairs glide together and burst; the win card sums up hints, shuffles, streak and best time
