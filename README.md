@@ -10,6 +10,7 @@ A single-file mahjong solitaire game: match free pairs of tiles to clear the boa
 - Settings live in a slide-out panel (a bottom sheet on phones) with swatches, tile previews and switches
 - Pause (button or `P`) hides the board and stops the clock; restart the same deal any time
 - Four table colours (Jade, Midnight, Lacquer, Slate), four realistic tile sets (Ivory, Bone with bamboo backs, Onyx, Crystal) and optional English tile labels
+- Traditional tile markings (coin dots, split-cane bamboo, sparrow, painted flowers) with small corner indices (1–9, E S W N) so every tile reads at a glance
 - Matched pairs glide together and burst; the win card sums up hints, shuffles, streak and best time
 - Four calm generated songs (Jade Garden, Mountain Rain, Lantern Festival, Moonlit Water) and soft tile sounds (Web Audio, no audio files)
 
