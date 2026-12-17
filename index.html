@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700&display=swap&text=一二三四五六七八九萬東南西北中發梅蘭菊竹春夏秋冬麻將" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700&display=swap&text=一二三四五六七八九萬東南西北中發梅蘭菊竹春夏秋冬麻將提悔洗新停和" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--felt:#0f4a3a;--deep:#0a3327;--line:#2a6b55;--back:#2e8a66;--ink:#f3ecd9;--soft:#b9cfc3;--gold:#e8b84a;--red:#d9483b;--ivory:#fbf6ea;
 --back2:#1f6a4d;
@@ -111,6 +111,33 @@ main{padding:6px 2px 0}
 .note{position:fixed;left:max(12px,var(--safe-left));right:max(12px,var(--safe-right));bottom:calc(88px + var(--safe-bottom));z-index:9998;margin:0;background:rgba(6,24,19,.94);color:var(--ink);border:1px solid var(--hair);border-radius:16px;padding:12px 16px;font-size:14px;opacity:0;transform:translateY(10px);transition:opacity .25s,transform .25s;pointer-events:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .note.show{opacity:1;transform:none}
 }
+/* Traditional controls. Action buttons are rosewood plaques with a brass inlay and a red seal character (提 hint, 悔 take back, 洗 wash the tiles, 新 new);
+   round buttons are polished brass like old coins; card buttons are cinnabar lacquer with gold lettering */
+.act button{position:relative;color:#f6e7c8;text-shadow:0 1px 0 rgba(0,0,0,.55);border:1px solid #b8873a;
+background:linear-gradient(180deg,rgba(255,226,180,.14),rgba(255,226,180,0) 45%,rgba(0,0,0,.18)),var(--wood),linear-gradient(180deg,#7e3e22,#5e2c17 55%,#4a2211);background-size:100% 100%,360px 360px,100% 100%;
+box-shadow:inset 0 0 0 2px #3c1b0c,inset 0 0 0 3px rgba(232,184,74,.55),inset 0 1px 0 4px rgba(255,220,170,.06),0 3px 0 #2b1307,0 5px 12px rgba(0,0,0,.4)}
+.act button:hover{border-color:#e3b25a;box-shadow:inset 0 0 0 2px #3c1b0c,inset 0 0 0 3px rgba(243,210,124,.85),0 3px 0 #2b1307,0 0 0 3px rgba(232,184,74,.12),0 6px 14px rgba(0,0,0,.45)}
+.act button:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px #3c1b0c,inset 0 0 0 3px rgba(232,184,74,.55),inset 0 3px 8px rgba(0,0,0,.45),0 1px 0 #2b1307,0 2px 5px rgba(0,0,0,.35)}
+.act button>svg{display:none}
+.act button::before{content:attr(data-seal);display:grid;place-items:center;width:22px;height:22px;flex:none;border-radius:4px;font:700 14px/1 'Noto Serif SC',serif;color:#fbefd8;text-shadow:none;
+background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.2),rgba(255,255,255,0) 50%),#b3322a;box-shadow:inset 0 0 0 1.5px #b3322a,inset 0 0 0 2.3px rgba(251,239,216,.8),0 1px 2px rgba(0,0,0,.5);transform:rotate(-3deg)}
+.act button.hot{color:#3a2705;text-shadow:0 1px 0 rgba(255,255,255,.35);border-color:#f3d27c;background:var(--goldgrad);box-shadow:inset 0 0 0 2px #a8761f,inset 0 0 0 3px rgba(255,244,200,.7),0 3px 0 #7a5518,0 0 0 3px rgba(232,184,74,.25),0 5px 16px rgba(232,184,74,.45)}
+.ib{color:#3b2508;border:1px solid #7a5518;background:radial-gradient(circle at 35% 28%,#fff3c4 0,#f2d27e 24%,#d1a046 55%,#9c6c22 86%,#7a5518 100%);
+box-shadow:inset 0 0 0 3px rgba(122,85,24,.35),inset 0 0 0 4px rgba(255,240,190,.45),0 2px 0 #5a3d10,0 4px 10px rgba(0,0,0,.4)}
+.ib:hover{border-color:#5a3d10;box-shadow:inset 0 0 0 3px rgba(122,85,24,.35),inset 0 0 0 4px rgba(255,240,190,.6),0 2px 0 #5a3d10,0 0 0 3px rgba(232,184,74,.18),0 5px 12px rgba(0,0,0,.45)}
+.ib:active{transform:translateY(1px);box-shadow:inset 0 0 0 3px rgba(122,85,24,.35),inset 0 2px 6px rgba(0,0,0,.35),0 1px 0 #5a3d10}
+.ib svg{filter:drop-shadow(0 1px 0 rgba(255,240,190,.6))}
+.card button{color:#fbe7b0;border:1px solid #8a2219;text-shadow:0 1px 0 rgba(0,0,0,.35);
+background:radial-gradient(ellipse 90% 70% at 35% 0%,rgba(255,255,255,.22),rgba(255,255,255,0) 60%),linear-gradient(180deg,#c23a2f,#9c2a22 60%,#82211a);
+box-shadow:inset 0 0 0 2px #82211a,inset 0 0 0 3px rgba(243,210,124,.7),0 3px 0 #5e1611,0 5px 12px rgba(0,0,0,.25)}
+.card button:hover{box-shadow:inset 0 0 0 2px #82211a,inset 0 0 0 3px rgba(251,231,176,.95),0 3px 0 #5e1611,0 0 0 3px rgba(194,58,47,.15),0 6px 14px rgba(0,0,0,.28)}
+.card button.alt{color:#82211a;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0)),#f6ead2;border:1px solid #b8873a;text-shadow:none;
+box-shadow:inset 0 0 0 2px #f6ead2,inset 0 0 0 3px rgba(184,135,58,.55),0 2px 0 rgba(120,80,30,.35)}
+.card button:active{transform:translateY(2px)}
+@media (max-width:699px){
+.act button{border-radius:12px;gap:5px}
+.act button::before{width:24px;height:24px;font-size:15px}
+}
 /* Settings panel: slides in from the right; a bottom sheet on phones */
 .scrim{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s}
 .scrim.on{opacity:1;pointer-events:auto}
@@ -163,10 +190,10 @@ input[type=range]{width:190px;accent-color:var(--gold);height:30px}
 </div>
 <div class="tools">
 <div class="act" id="act">
-<button id="bHint" title="Hint (H)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21.5h4"/><path d="M12 2.5a6.5 6.5 0 0 0-4 11.6c.8.7 1.2 1.5 1.2 2.4h5.6c0-.9.4-1.7 1.2-2.4A6.5 6.5 0 0 0 12 2.5z"/></svg>Hint</button>
-<button id="bUndo" title="Undo (U)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
-<button id="bShuf" title="Shuffle the remaining tiles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>Shuffle</button>
-<button id="bNew" title="New deal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1L20.5 8.5"/><path d="M20.5 3.5v5h-5"/></svg>New</button>
+<button id="bHint" data-seal="提" title="Hint (H)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21.5h4"/><path d="M12 2.5a6.5 6.5 0 0 0-4 11.6c.8.7 1.2 1.5 1.2 2.4h5.6c0-.9.4-1.7 1.2-2.4A6.5 6.5 0 0 0 12 2.5z"/></svg>Hint</button>
+<button id="bUndo" data-seal="悔" title="Undo (U)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
+<button id="bShuf" data-seal="洗" title="Shuffle the remaining tiles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>Shuffle</button>
+<button id="bNew" data-seal="新" title="New deal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1L20.5 8.5"/><path d="M20.5 3.5v5h-5"/></svg>New</button>
 </div>
 <i class="tsep"></i>
 <button id="bPause" class="ib" aria-label="Pause" title="Pause (P)"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="4" width="3.4" height="12" rx="1.2"/><rect x="11.6" y="4" width="3.4" height="12" rx="1.2"/></svg></button>
@@ -267,8 +294,7 @@ main{padding:8px 6px calc(96px + var(--safe-bottom))}
 .card p{margin:0 0 20px;color:#4a5a52;font-size:15px;line-height:1.4}
 .big{font-size:48px;font-weight:600;line-height:1.05;font-variant-numeric:tabular-nums;color:var(--felt)}
 .card .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.card button{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 55%),var(--felt);border-color:var(--felt);color:#fbf6ea;min-height:48px;border-radius:14px;font-weight:600;padding:0 18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 10px rgba(0,0,0,.2)}
-.card button.alt{background:transparent;color:var(--felt);border:1.5px solid var(--felt);box-shadow:none}
+.card button{min-height:48px;border-radius:14px;font-weight:600;padding:0 18px}
 .rain{position:absolute;top:-80px;width:38px;height:51px;border-radius:6px;background:var(--grain),var(--face);background-size:96px 96px,100% 100%;box-shadow:var(--bevel),1px 1px 0 var(--e1),2px 2px 0 var(--tb1),3px 3px 0 var(--tb2),4px 4px 0 var(--tb3);animation:fall linear forwards;pointer-events:none}
 @keyframes fall{to{transform:translateY(120vh) rotate(var(--r))}}
 @media (max-width:699px){
