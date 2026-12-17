@@ -338,7 +338,10 @@ function art(f){
     `<circle cx="23" cy="15.5" r="6.2" fill="${r}"/><path d="M19.5 10.5l-.8-5 3 3.4 1.2-4.6 1.4 5.6z" fill="${r}"/><path d="M28.6 14.2l5.4 1.6-5.4 1.7z" fill="var(--cy)"/><circle cx="24.6" cy="14" r="1.6" fill="${T}"/><circle cx="24.9" cy="14" r=".75" fill="var(--ck)"/>`;
     return BP[n].map((p,i)=>stick(p[0],p[1],BH[n],(BRed[n]||[]).includes(i)?r:g)).join('')}
   if(f<27)return tx(NUM[f-18],20,24,22,C.k)+tx('萬',20,47,17,r);
-  if(f<31)return tx(WIND[f-27],20,39,32,C.n);
+  // Winds: a compass. Hollow ticks mark the four points and a coloured arrowhead points the wind's own way (E right, S down, W left, N up)
+  if(f<31){const k=f-27,P=[[35.6,27,0],[20,46.4,90],[4.4,27,180],[20,7.6,270]],tick=([x,y])=>`<circle cx="${x}" cy="${y}" r="1.5" stroke-width=".9" style="fill:none;stroke:${C.n};opacity:.55"/>`,[x,y,a]=P[[0,1,2,3][k]];
+    return P.filter((_,i)=>i!==k).map(tick).join('')+
+      `<path d="M2.6 0L-3 -4.2L-1.6 0L-3 4.2Z" transform="translate(${x} ${y}) rotate(${a}) scale(1.5)" fill="${WC[k]}"/>`+tx(WIND[k],20,35,22,C.n)}
   // Dragons: each has its own frame shape as well as its colour (square red, round green, tall blue), so they differ even to colour-blind eyes
   if(f===31)return `<rect x="5.5" y="10" width="29" height="31" rx="2.2" fill="${r}" opacity=".13"/><rect x="5.5" y="10" width="29" height="31" rx="2.2" stroke-width="2.4" style="fill:none;stroke:${r}"/>`+tx('中',20,34.8,25,r);
   if(f===32)return `<circle cx="20" cy="26" r="15.5" fill="${g}" opacity=".13"/><circle cx="20" cy="26" r="15.5" stroke-width="2.4" style="fill:none;stroke:${g}"/>`+tx('發',20,33.6,20.5,g);
@@ -349,7 +352,8 @@ function art(f){
 const LBL=f=>f<9?`${f+1} DOT`:f<18?`${f-8} BAM`:f<27?`${f-17} CHR`:f<31?['EAST','SOUTH','WEST','NORTH'][f-27]:f<34?['RED','GREEN','WHITE'][f-31]:f<38?'FLOWER':'SEASON';
 // Corner index, as on Western sets: number for suits, flowers and seasons; E S W N for winds
 const IDX=f=>f<27?String(f%9+1):f<31?'ESWN'[f-27]:f<34?'':f<38?String(f-33):String(f-37);
-const IDC=f=>f<27?'var(--ck)':f<31?'var(--cn)':f<38?'var(--cr)':'var(--cb)';
+const WC=['var(--cg)','var(--cr)','var(--cb)','var(--ck)'];// traditional compass colours: east green, south red, west blue-white, north black
+const IDC=f=>f<27?'var(--ck)':f<31?WC[f-27]:f<38?'var(--cr)':'var(--cb)';
 const svgF=(f,lab)=>{let a=art(f).replace(/ fill="([^"]+)"/g,' style="fill:$1"');
   if(!lab&&f>30&&f<34)a=[`<rect x="2.8" y="3.2" width="6" height="6" rx=".8" style="fill:var(--cr)"/>`,`<circle cx="5.8" cy="6.2" r="3.2" style="fill:var(--cg)"/>`,`<rect x="3.6" y="2.6" width="4.4" height="7.2" rx=".7" stroke-width="1.4" style="fill:none;stroke:var(--cb)"/>`][f-31]+`<g transform="translate(4.6 5.6) scale(.885)">${a}</g>`;
   if(!lab&&IDX(f))a=`<text x="2.6" y="9.4" font-size="8.4" font-weight="700" style="font-family:Sora,system-ui,sans-serif;fill:${IDC(f)}">${IDX(f)}</text><g transform="translate(4.6 5.6) scale(.885)">${a}</g>`;
