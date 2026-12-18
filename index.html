@@ -199,6 +199,13 @@ background:radial-gradient(circle at 35% 28%,#fff3c4 0,#f2d27e 30%,#c9973c 70%,#
 .drawer .seg button{color:#e9d6b0}
 .drawer .seg button[aria-pressed=true]{color:#fbe7b0;text-shadow:0 1px 0 rgba(0,0,0,.35);background:radial-gradient(ellipse 90% 70% at 35% 0%,rgba(255,255,255,.22),rgba(255,255,255,0) 60%),linear-gradient(180deg,#c23a2f,#9c2a22 60%,#82211a);
 box-shadow:inset 0 0 0 1px #82211a,inset 0 0 0 2px rgba(243,210,124,.65),0 2px 5px rgba(0,0,0,.45)}
+.lrow{min-height:34px}
+.lg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:2px 0 8px}
+.lg button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:0;padding:9px 4px 7px;border-radius:12px;font-size:12px;line-height:1.1;color:#cdbb98;
+background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(0,0,0,.2));border:1px solid rgba(201,151,60,.35);box-shadow:none}
+.lg button svg{width:100%;height:34px;margin-bottom:3px}
+.lg button small{font-size:10.5px;opacity:.7}
+.lg button[aria-pressed=true]{color:#fbe7b0;border-color:#e3b25a;background:linear-gradient(180deg,rgba(232,184,74,.14),rgba(232,184,74,.04));box-shadow:inset 0 0 0 1px rgba(255,236,180,.25),0 0 0 2px rgba(179,50,42,.85),0 0 0 3.5px rgba(232,184,74,.5)}
 .drawer .sw button{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(0,0,0,.2));border:1px solid rgba(201,151,60,.35);color:#cdbb98}
 .drawer .sw button[aria-pressed=true]{color:#fbe7b0;border-color:#e3b25a;background:linear-gradient(180deg,rgba(232,184,74,.14),rgba(232,184,74,.04));box-shadow:inset 0 0 0 1px rgba(255,236,180,.25),0 0 0 2px rgba(179,50,42,.85),0 0 0 3.5px rgba(232,184,74,.5)}
 .drawer .switch{background:linear-gradient(180deg,rgba(0,0,0,.4),rgba(0,0,0,.15)),#3a1c0e;border:1px solid #8a6020;box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
@@ -245,8 +252,8 @@ box-shadow:inset 0 -1px 0 rgba(232,184,74,.55),inset 0 1px 0 rgba(255,214,170,.3
 <div class="dbody">
 <section><h3 data-c="局">Game</h3>
 <div class="row"><span>Mode</span><div class="seg" role="group" aria-label="Mode"><button id="mDaily" aria-pressed="true">Daily</button><button id="mRandom" aria-pressed="false">Random</button></div></div>
-<div class="row"><span>Layout</span><div class="seg" role="group" aria-label="Layout" id="laySeg"><button data-v="turtle" aria-pressed="false">Turtle<small>144</small></button><button data-v="tower" aria-pressed="false">Tower<small>82</small></button></div>
-<select id="lay" hidden><option value="turtle">Turtle · 144</option><option value="tower">Tower · 82</option></select></div>
+<div class="row lrow"><span>Layout</span></div><div class="lg" role="group" aria-label="Layout" id="laySeg"></div>
+<select id="lay" hidden></select>
 </section>
 <section><h3 data-c="桌">Table</h3><div class="sw" id="tblSw"></div>
 <select id="tbl" hidden><option value="jade">Jade</option><option value="midnight">Midnight</option><option value="lacquer">Lacquer</option><option value="slate">Slate</option></select></section>
@@ -498,8 +505,35 @@ const LAY={
     s.push({l:0,x:0,y:7},{l:0,x:26,y:7},{l:0,x:28,y:7});
     for(let y=2;y<=12;y+=2)row(y,8,18,1);for(let y=4;y<=10;y+=2)row(y,10,16,2);row(6,12,14,3);row(8,12,14,3);s.push({l:4,x:13,y:7});return s},
   tower(){const s=[],row=(y,a,z,l=0)=>{for(let x=a;x<=z;x+=2)s.push({l,x,y})};
-    for(let y=0;y<=14;y+=2)row(y,0,10);for(let y=2;y<=12;y+=2)row(y,2,8,1);for(let y=4;y<=10;y+=2)row(y,4,6,2);s.push({l:3,x:5,y:6},{l:3,x:5,y:8});return s}
+    for(let y=0;y<=14;y+=2)row(y,0,10);for(let y=2;y<=12;y+=2)row(y,2,8,1);for(let y=4;y<=10;y+=2)row(y,4,6,2);s.push({l:3,x:5,y:6},{l:3,x:5,y:8});return s},
+  // A small, quick board
+  garden(){const s=[],row=(y,a,z,l=0)=>{for(let x=a;x<=z;x+=2)s.push({l,x,y})};
+    for(let y=0;y<=6;y+=2)row(y,2,12);row(2,4,10,1);row(4,4,10,1);row(3,6,8,2);s.push({l:0,x:0,y:3},{l:0,x:14,y:3});return s},
+  // Eight legs around a stacked body
+  spider(){const s=[],row=(y,a,z,l=0)=>{for(let x=a;x<=z;x+=2)s.push({l,x,y})};
+    for(let y=6;y<=12;y+=2)row(y,6,12);for(let y=7;y<=11;y+=2)row(y,7,11,1);row(8,8,10,2);row(10,8,10,2);s.push({l:3,x:9,y:9});
+    [[4,4],[2,2],[0,0],[4,14],[2,16],[0,18],[14,4],[16,2],[18,0],[14,14],[16,16],[18,18],[3,7],[1,6],[3,11],[1,12],[15,7],[17,6],[15,11],[17,12]].forEach(([x,y])=>s.push({l:0,x,y}));
+    s.push({l:0,x:8,y:4},{l:0,x:10,y:4});return s},
+  // Walls, corner towers and a central keep
+  fortress(){const s=[],row=(y,a,z,l=0)=>{for(let x=a;x<=z;x+=2)s.push({l,x,y})};
+    row(0,0,14);row(14,0,14);for(let y=2;y<=12;y+=2)s.push({l:0,x:0,y},{l:0,x:14,y});
+    for(let y=4;y<=10;y+=2)row(y,4,10);
+    [[0,0],[14,0],[0,14],[14,14]].forEach(([x,y])=>{for(let l=1;l<=3;l++)s.push({l,x,y})});
+    row(6,6,8,1);row(8,6,8,1);s.push({l:1,x:7,y:0},{l:1,x:7,y:14},{l:1,x:0,y:7},{l:1,x:14,y:7});return s},
+  // A long body with a raised spine, head and tail
+  dragon(){const s=[],row=(y,a,z,l=0)=>{for(let x=a;x<=z;x+=2)s.push({l,x,y})};
+    for(let y=4;y<=10;y+=2)row(y,4,24);for(let y=2;y<=12;y+=2)row(y,26,28);row(6,0,2);row(8,0,2);
+    for(let y=5;y<=9;y+=2)row(y,5,23,1);row(6,8,20,2);row(8,8,20,2);row(7,10,18,3);for(let y=3;y<=11;y+=2)s.push({l:1,x:27,y});return s},
+  // Every layer sits half a tile in, so each tile rests on four below
+  pyramid(){const s=[],row=(y,a,z,l=0)=>{for(let x=a;x<=z;x+=2)s.push({l,x,y})};
+    for(let l=0;l<5;l++)for(let y=l;y<=14-l;y+=2)row(y,l,10-l,l);return s}
 };
+// Picker order (smallest first) and display names
+const LAYS=[['garden','Garden'],['spider','Spider'],['fortress','Fortress'],['tower','Tower'],['dragon','Dragon'],['pyramid','Pyramid'],['turtle','Turtle']];
+const layName=k=>(LAYS.find(a=>a[0]===k)||[k,k])[1];
+// A small outline of a layout for the picker: each tile a rounded block, higher layers lighter
+const laySil=k=>{const t=LAY[k](),mx=Math.max(...t.map(a=>a.x))+2,my=Math.max(...t.map(a=>a.y))+2;
+  return `<svg viewBox="-.5 -.5 ${mx+1} ${my+1}" aria-hidden="true">${t.sort((a,b)=>a.l-b.l).map(a=>`<rect x="${a.x-a.l*.25}" y="${a.y-a.l*.25}" width="1.8" height="1.8" rx=".35" style="fill:rgba(251,239,216,${.38+a.l*.13});stroke:rgba(0,0,0,.35);stroke-width:.12"/>`).join('')}</svg>`};
 
 const rng=seed=>{let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
@@ -682,7 +716,7 @@ function newGame(fresh){
   const prev=mode==='daily'?store.get('daily:'+seedTxt):null;
   build();update();
   if(resume&&(elapsed>=1000||hist.length||!alive.every(Boolean))){note(`Welcome back. Picked up where you left off at <b>${fmt(Math.floor(elapsed/1000))}</b>.`,4500);return}
-  const msg=(prev?`You cleared today's ${layout} in <b>${fmt(prev)}</b>. Replays don't change your best.`:(layout==='turtle'&&innerWidth<700)?'Tip: switch to <b>Tower</b> in Settings — much bigger tiles on iPhone.':'Match two identical free tiles. A tile is free when nothing sits on it and its left or right side is open.');
+  const msg=(prev?`You cleared today's ${layout} in <b>${fmt(prev)}</b>. Replays don't change your best.`:(['turtle','dragon'].includes(layout)&&innerWidth<700)?'Tip: try <b>Tower</b>, <b>Pyramid</b> or <b>Garden</b> in Settings for bigger tiles on a phone.':'Match two identical free tiles. A tile is free when nothing sits on it and its left or right side is open.');
   if(innerWidth>=700||!msg.startsWith('Match two'))note(msg,prev?6000:4500);else $('note').classList.remove('show');
 }
 
@@ -957,10 +991,12 @@ const TBLC={jade:'#0f4a3a',midnight:'#16284a',lacquer:'#5a1a1a',slate:'#2a2d33'}
 $('tblSw').innerHTML=[...$('tbl').options].map(o=>`<button data-v="${o.value}" aria-pressed="false"><span class="dot"></span>${o.text}</button>`).join('');
 $('tlsSw').innerHTML=[...$('tls').options].map(o=>`<button data-v="${o.value}" aria-pressed="false"><span class="t mini" data-tp="${o.value}">${FACES[0][31]}</span>${o.text}</button>`).join('');
 $('tblSw').querySelectorAll('.dot').forEach(d=>{const v=d.parentNode.dataset.v;d.style.backgroundImage=`${TEX[v]},radial-gradient(circle at 35% 30%,rgba(255,255,255,.22),rgba(255,255,255,0) 55%)`;d.style.backgroundColor=TBLC[v]});
+$('lay').innerHTML=LAYS.map(([k,n])=>`<option value="${k}">${n} · ${LAY[k]().length}</option>`).join('');
+$('laySeg').innerHTML=LAYS.map(([k,n])=>`<button data-v="${k}" aria-pressed="false">${laySil(k)}<span>${n}</span><small>${LAY[k]().length}</small></button>`).join('');
 const pickers=[['tblSw','tbl'],['tlsSw','tls'],['laySeg','lay']];
 function syncPickers(){pickers.forEach(([w,sel])=>$(w).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===$(sel).value)))}
 pickers.forEach(([w,sel])=>$(w).addEventListener('click',e=>{const b=e.target.closest('button');if(!b||$(sel).value===b.dataset.v)return;$(sel).value=b.dataset.v;$(sel).onchange();syncPickers()}));
-const sl=store.get('layout');$('lay').value=sl||(innerWidth<700?'tower':'turtle');
+const sl=store.get('layout');$('lay').value=(sl&&LAY[sl])?sl:(innerWidth<700?'tower':'turtle');
 $('dim').checked=store.get('dim')??innerWidth<700;$('warn').checked=store.get('warn')??true;
 $('tbl').value=store.get('table')||'jade';$('tls').value=store.get('tiles')||'ivory';$('lbl').checked=store.get('labels')===true;
 FACE=FACES[$('lbl').checked?1:0];applyLook();

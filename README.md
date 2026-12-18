@@ -3,7 +3,7 @@
 A single-file mahjong solitaire game: match free pairs of tiles to clear the board.
 
 - Daily puzzle with streaks, or random deals (every deal is solvable)
-- Turtle (144 tiles) and Tower (82 tiles, made for phones) layouts
+- Seven layouts: Garden (36, quick), Spider (52), Fortress (64), Tower (82, made for phones), Dragon (114), Pyramid (130) and Turtle (144), chosen from a picker with an outline of each
 - Hint, undo and shuffle: hints follow a winning path found by a built-in solver
 - Dead-end warning: tells you the moment a move makes the board unwinnable, and how many moves to undo
 - Your game is saved as you play: close the tab and pick up where you left off
