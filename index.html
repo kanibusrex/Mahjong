@@ -419,23 +419,36 @@ box-shadow:inset 0 -1px 0 rgba(232,184,74,.55),inset 0 1px 0 rgba(255,214,170,.3
 
 <style>
 main{padding:20px 16px calc(24px + var(--safe-bottom))}
-/* The board sits on felt framed by a raised rosewood rim with brass corner studs, like a mahjong table */
-.mat{--rim:16px;position:relative;max-width:1240px;margin:0 auto;padding:22px;border:var(--rim) solid transparent;border-radius:30px;
+/* The board sits on felt framed by a raised, rounded rosewood rail: polished lacquer over real grain, a crown that catches
+   the lamp, a lip where the felt tucks under, the rail's shadow on the felt and the table's shadow on the floor */
+.mat{--rim:18px;--R:30px;--sd:11px;position:relative;max-width:1240px;margin:0 auto;padding:22px;border:var(--rim) solid transparent;border-radius:var(--R);
+--rlit:linear-gradient(135deg,rgba(255,236,205,.13),rgba(255,236,205,0) 38%,rgba(0,0,0,0) 58%,rgba(0,0,0,.24));
 background:radial-gradient(ellipse 80% 70% at 50% 45%,rgba(255,250,225,.06),rgba(0,0,0,.16)) padding-box,var(--tex) padding-box,linear-gradient(var(--felt),var(--felt)) padding-box,
-var(--wood) border-box,linear-gradient(180deg,#8a4527,#62301a 45%,#4a2211) border-box;
-background-size:100% 100%,320px 320px,100% 100%,360px 360px,100% 100%;
-box-shadow:inset 0 0 0 1px rgba(0,0,0,.45),inset 0 7px 16px rgba(0,0,0,.5),inset 0 -3px 10px rgba(0,0,0,.25),0 0 0 1px rgba(0,0,0,.55),0 10px 24px rgba(0,0,0,.45),0 2px 4px rgba(0,0,0,.35)}
-/* Side rails, mitred: their grain runs lengthwise, so they carry a vertical-grain layer masked to the left and right strips */
+var(--rlit) border-box,var(--wood) border-box,linear-gradient(180deg,#8a4527,#62301a 45%,#4a2211) border-box;
+background-size:100% 100%,320px 320px,100% 100%,100% 100%,360px 360px,100% 100%;
+box-shadow:inset 0 0 0 1px rgba(0,0,0,.55),inset 0 9px 14px -5px rgba(0,0,0,.6),inset 7px 0 13px -7px rgba(0,0,0,.45),inset -5px 0 10px -7px rgba(0,0,0,.3),inset 0 -4px 9px -5px rgba(0,0,0,.28),
+0 0 0 1px rgba(0,0,0,.6),0 2px 2px rgba(0,0,0,.35),0 6px 8px rgba(0,0,0,.3),0 14px 26px rgba(0,0,0,.36),0 30px 56px rgba(0,0,0,.24)}
+/* Side rails: their grain runs lengthwise, so they carry a vertical-grain layer masked to the straight left and right runs */
 .mat::before{content:'';position:absolute;inset:calc(-1*var(--rim));border-radius:inherit;pointer-events:none;
-background:var(--woodv),linear-gradient(90deg,#7d3e22,#66301a 50%,#572813);background-size:360px 360px,100% 100%;
--webkit-mask:linear-gradient(90deg,#000 var(--rim),transparent var(--rim),transparent calc(100% - var(--rim)),#000 0),linear-gradient(180deg,transparent var(--rim),#000 var(--rim),#000 calc(100% - var(--rim)),transparent 0);-webkit-mask-composite:source-in;
-mask:linear-gradient(90deg,#000 var(--rim),transparent var(--rim),transparent calc(100% - var(--rim)),#000 0) intersect,linear-gradient(180deg,transparent var(--rim),#000 var(--rim),#000 calc(100% - var(--rim)),transparent 0)}
-/* Rim bevel (light on the outer top edge, shade below) and brass corner studs */
+background:var(--rlit),var(--woodv),linear-gradient(90deg,#7d3e22,#66301a 50%,#572813);background-size:100% 100%,360px 360px,100% 100%;
+-webkit-mask:linear-gradient(90deg,#000 var(--rim),transparent var(--rim),transparent calc(100% - var(--rim)),#000 0),linear-gradient(180deg,transparent var(--R),#000 var(--R),#000 calc(100% - var(--R)),transparent 0);-webkit-mask-composite:source-in;
+mask:linear-gradient(90deg,#000 var(--rim),transparent var(--rim),transparent calc(100% - var(--rim)),#000 0) intersect,linear-gradient(180deg,transparent var(--R),#000 var(--R),#000 calc(100% - var(--R)),transparent 0)}
+/* The rail's rounded profile (straight runs and curved corners), the lamp's reflection along the crown, and brass nails set in the corners */
 .mat::after{content:'';position:absolute;inset:calc(-1*var(--rim));border-radius:inherit;pointer-events:none;
-box-shadow:inset 0 2px 1px rgba(255,214,170,.38),inset 0 -2px 2px rgba(0,0,0,.45),inset 2px 0 2px rgba(255,214,170,.12),inset -2px 0 2px rgba(0,0,0,.25);
---stud:radial-gradient(circle at 38% 34%,#fff4c8 0,#f0cf7a 22%,#c69236 52%,#7c5318 78%,rgba(0,0,0,.45) 86%,rgba(0,0,0,0) 92%);
-background:var(--stud),var(--stud),var(--stud),var(--stud);background-size:13px 13px;background-repeat:no-repeat;
-background-position:left 6px top 6px,right 6px top 6px,left 6px bottom 6px,right 6px bottom 6px}
+--stud:radial-gradient(circle calc(var(--sd)*.6) at 45% 42%,#fff6d0 0,#f2d27e 20%,#c99436 48%,#8a5c1c 68%,#4e3008 77%,rgba(40,20,0,.55) 80%,rgba(40,20,0,0) 82%);
+--so:calc(var(--R) - (var(--R) - var(--rim)/2)*.7071 - var(--sd)/2);--run:calc(100% - 2*var(--R));
+--glintH:linear-gradient(90deg,rgba(255,250,235,0) 3%,rgba(255,250,235,.38) 16%,rgba(255,250,235,.14) 30%,rgba(255,250,235,0) 48%,rgba(255,250,235,0) 68%,rgba(255,250,235,.14) 80%,rgba(255,250,235,0) 94%);
+--glintV:linear-gradient(180deg,rgba(255,250,235,0) 3%,rgba(255,250,235,.26) 18%,rgba(255,250,235,.08) 36%,rgba(255,250,235,0) 55%);
+--seam:linear-gradient(rgba(28,10,2,.6),rgba(28,10,2,.6));
+background:var(--stud),var(--stud),var(--stud),var(--stud),var(--seam),var(--seam),var(--seam),var(--seam),var(--glintH),var(--glintV),
+var(--rimT),var(--rimB),var(--rimL),var(--rimR),var(--rimTL),var(--rimTR),var(--rimBL),var(--rimBR);
+background-repeat:no-repeat;
+background-size:var(--sd) var(--sd),var(--sd) var(--sd),var(--sd) var(--sd),var(--sd) var(--sd),var(--rim) 1px,var(--rim) 1px,var(--rim) 1px,var(--rim) 1px,var(--run) max(1.5px,calc(var(--rim)*.13)),max(1.5px,calc(var(--rim)*.13)) var(--run),
+var(--run) var(--rim),var(--run) var(--rim),var(--rim) var(--run),var(--rim) var(--run),var(--R) var(--R),var(--R) var(--R),var(--R) var(--R),var(--R) var(--R);
+background-position:left var(--so) top var(--so),right var(--so) top var(--so),left var(--so) bottom var(--so),right var(--so) bottom var(--so),
+0 var(--R),100% var(--R),0 calc(100% - var(--R)),100% calc(100% - var(--R)),
+var(--R) calc(var(--rim)*.33),calc(var(--rim)*.33) var(--R),
+var(--R) 0,var(--R) 100%,0 var(--R),100% var(--R),0 0,100% 0,0 100%,100% 100%}
 #stage{position:relative;touch-action:manipulation}
 #board{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 /* A tile is a face layer on a coloured backing, lit from the top left: bevel, stacked edge layers, then contact and ambient shadows */
@@ -466,8 +479,7 @@ transition:transform .12s ease,filter .18s,box-shadow .12s;touch-action:manipula
 .note b{color:var(--gold);font-weight:600}
 @media (max-width:699px){
 main{padding:8px 6px calc(96px + var(--safe-bottom))}
-.mat{--rim:9px;padding:8px 3px;border-radius:18px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.45),inset 0 5px 12px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.55),0 6px 14px rgba(0,0,0,.4)}
-.mat::after{background-size:8px 8px;background-position:left 3px top 3px,right 3px top 3px,left 3px bottom 3px,right 3px bottom 3px}
+.mat{--rim:10px;--R:18px;--sd:7px;padding:8px 3px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.5),inset 0 6px 10px -4px rgba(0,0,0,.55),inset 5px 0 9px -6px rgba(0,0,0,.4),0 0 0 1px rgba(0,0,0,.55),0 2px 2px rgba(0,0,0,.3),0 6px 14px rgba(0,0,0,.4)}
 .t{border-radius:6px}
 }
 </style>
@@ -1289,6 +1301,13 @@ const TEX={
 document.documentElement.style.setProperty('--wood',nz([{f:'.0025 .16',o:3,a:.55,s:11},{f:'.006 .7',o:2,a:.3,s:12}]));
 document.documentElement.style.setProperty('--paper',nz([{f:'.9',o:3,a:.13,s:21},{f:'.015 .12',o:2,a:.1,s:22}]));
 document.documentElement.style.setProperty('--woodv',nz([{f:'.16 .0025',o:3,a:.55,s:13},{f:'.7 .006',o:2,a:.3,s:14}]));
+// The rail's cross-section, outer edge (0) to the felt (1): the outer face falls away into shade, the polished crown
+// catches the lamp, the inner slope darkens, a small lip catches light, then a dark gap where the felt tucks under
+(()=>{const P=[[0,'0,0,0,.55'],[.07,'0,0,0,.22'],[.17,'255,232,200,.05'],[.31,'255,240,218,.28'],[.4,'255,244,226,.34'],[.5,'255,240,218,.1'],[.67,'0,0,0,0'],[.83,'0,0,0,.2'],[.895,'0,0,0,.32'],[.925,'255,214,170,.24'],[.96,'255,214,170,.07'],[1,'0,0,0,.6']],
+  r=document.getElementById('mat').style,lin=d=>`linear-gradient(${d}deg,${P.map(([p,c])=>`rgba(${c}) ${p*100}%`).join()})`,
+  rad=at=>`radial-gradient(circle var(--R) at ${at},transparent calc(var(--R) - var(--rim)),${P.slice().reverse().map(([p,c])=>`rgba(${c}) calc(var(--R) - var(--rim)*${p})`).join()},transparent var(--R))`;
+  r.setProperty('--rimT',lin(180));r.setProperty('--rimB',lin(0));r.setProperty('--rimL',lin(90));r.setProperty('--rimR',lin(270));
+  r.setProperty('--rimTL',rad('100% 100%'));r.setProperty('--rimTR',rad('0 100%'));r.setProperty('--rimBL',rad('100% 0'));r.setProperty('--rimBR',rad('0 0'))})();
 // Carving colours per tile set: shadow in the cut, the rim lip, and the glint on the lit inner wall
 const CARVE={"ivory": ["#3c2a0e", ".55", "#ffffff", ".95", ".28"], "bone": ["#3a2608", ".6", "#fff8e6", ".9", ".25"], "dark": ["#000000", ".75", "#ffffff", ".22", ".18"], "crystal": ["#0e2f66", ".4", "#ffffff", ".95", ".45"], "jade": ["#0a3a22", ".55", "#f4fff6", ".9", ".3"], "rosewood": ["#120602", ".75", "#ffd7b0", ".22", ".2"], "gilded": ["#4a2e00", ".6", "#fffbe0", ".95", ".35"], "porcelain": ["#0b1f55", ".3", "#ffffff", ".9", ".3"]};
 function applyLook(){const r=document.documentElement;r.style.setProperty('--tex',TEX[$('tbl').value]||'none');r.dataset.table=$('tbl').value;r.dataset.tiles=$('tls').value;
