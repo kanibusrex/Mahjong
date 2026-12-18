@@ -57,7 +57,7 @@
 :root[data-tiles=crystal],[data-tp=crystal]{--tb1:rgba(118,178,234,.9);--tb2:rgba(78,142,212,.9);--tb3:rgba(56,110,180,.9)}
 body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--light),var(--tex);background-size:100% 100%,100% 100%,100% 100%,320px 320px}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overscroll-behavior:none}
+html,body{height:100%;overscroll-behavior:none}html{background:#0a3327}
 body{margin:0;background:var(--felt);color:var(--ink);font:16px/1.5 Sora,system-ui,-apple-system,sans-serif;overflow-x:clip;min-height:100dvh;touch-action:manipulation;-webkit-text-size-adjust:100%}
 /* Buttons: lacquered panels with a gold hairline; "hot" buttons are polished gold */
 :root{--hair:rgba(232,184,74,.32);--hair2:rgba(232,184,74,.6);--goldgrad:linear-gradient(180deg,#f8dc8c 0%,#e8b84a 48%,#c8932c 100%);--serif:'Cormorant Garamond','Iowan Old Style',Georgia,serif}
@@ -1180,6 +1180,7 @@ document.addEventListener('touchmove',e=>{
   lastY=y;
 },{passive:false});
 }
+if("serviceWorker" in navigator&&location.protocol!=="file:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
 </body>
 </html>
