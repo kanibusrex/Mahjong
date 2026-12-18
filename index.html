@@ -665,7 +665,35 @@ const SONGS=[
       [{b:-15,p:[2,4,7,11]},{b:-12,p:[4,6,11,14]},{b:-12,p:[2,6,9,14]},{b:-11,p:[2,7,11,16]}]],
    SECS:['intro','A','breath','B','A2'],
    MEL:[7,9,11,12,14,16,18,19,21,23,24],
-   R:[[0,4,10],[0,3,8],[2,8,12],[0,6,10],[0,2,8,12]]}
+   R:[[0,4,10],[0,3,8],[2,8,12],[0,6,10],[0,2,8,12]]},
+  // Minor pentatonic in G, flowing arpeggios like wind through stalks
+  {name:'Bamboo Grove',bpm:68,tr:5,lead:'pluck',bright:.5,rest:.3,bellP:.4,air:[1400,.01],fb:.3,arpAll:true,
+   P:[[{b:-12,p:[3,7,10,14]},{b:-14,p:[3,5,10,12]},{b:-16,p:[0,3,7,10]},{b:-17,p:[0,5,7,10]}],
+      [{b:-19,p:[0,3,7,10]},{b:-21,p:[0,3,7,12]},{b:-14,p:[2,5,10,14]},{b:-17,p:[0,5,7,12]}]],
+   SECS:['intro','A','B','A2','breath','B'],
+   MEL:[7,10,12,15,17,19,22,24,27,29,31],
+   R:[[0,2,4,6,10],[0,3,6,8,12],[0,2,3,6,8,11],[1,2,4,7,8,12],[0,4,6,8,10,14],[0,2,6,8,12]]},
+  // Shang mode with a soft walking drum, like a caravan at dusk
+  {name:'Silk Road',bpm:60,tr:-1,lead:'pluck',bright:.68,rest:.25,bellP:.35,air:[600,.01],fb:.38,drum:true,
+   P:[[{b:-12,p:[2,7,10,14]},{b:-14,p:[2,7,10,14]},{b:-19,p:[2,5,10,14]},{b:-17,p:[0,5,7,12]}],
+      [{b:-17,p:[0,5,10,14]},{b:-19,p:[2,5,10,12]},{b:-14,p:[0,5,7,10]},{b:-12,p:[2,7,10,14]}]],
+   SECS:['intro','A','B','breath','A2','B'],
+   MEL:[7,10,12,14,17,19,22,24,26,29,31],
+   R:[[0,3,4,8,10],[0,2,4,7,8],[0,4,6,7,12],[0,3,6,10,11],[0,1,2,4,8,12],[2,4,6,8]]},
+  // Slow and spacious: high bells, dew drops and long silences
+  {name:'Morning Mist',bpm:48,tr:2,lead:'bell',bright:.45,rest:.5,bellP:.9,air:[3000,.018],fb:.5,drops:true,
+   P:[[{b:-12,p:[4,9,11,16]},{b:-17,p:[4,7,11,14]},{b:-15,p:[2,6,9,14]},{b:-19,p:[2,6,11,14]}],
+      [{b:-19,p:[2,6,9,14]},{b:-12,p:[4,6,11,14]},{b:-15,p:[2,4,9,14]},{b:-17,p:[4,6,11,16]}]],
+   SECS:['intro','breath','A','breath','B','A2'],
+   MEL:[7,9,12,14,16,19,21,24,26,28,31],
+   R:[[0,6,12],[0,4,10],[2,8],[0,8,12],[0,3,10]]},
+  // Bright and lively: quick plucked lines over a busy arpeggio
+  {name:'Tea House',bpm:80,tr:-3,lead:'pluck',bright:.8,rest:.15,bellP:.2,air:[1000,.005],fb:.25,arpAll:true,
+   P:[[{b:-12,p:[4,7,9,14]},{b:-17,p:[2,4,9,12]},{b:-15,p:[2,6,9,14]},{b:-19,p:[2,7,11,14]}],
+      [{b:-19,p:[2,6,11,14]},{b:-12,p:[4,6,9,16]},{b:-15,p:[4,6,9,14]},{b:-17,p:[4,7,9,16]}]],
+   SECS:['intro','A','B','A2','B','breath'],
+   MEL:[7,9,12,14,16,19,21,24,26,28,31],
+   R:[[0,1,2,4,6,8],[0,2,3,4,6,10],[0,2,4,5,6,8,12],[0,1,2,3,4,8],[0,2,4,6,7,8,10],[0,3,4,6,8,11,12]]}
 ];
 const SND={AC:null,musicOn:false,sfxOn:true,vol:.6,timer:null,bufs:{},pos:0,nextT:0,phrase:[],motif:null,air:null,songIdx:0,switching:false,
   hz(s){return 146.83*Math.pow(2,(s+this.tr)/12)},
