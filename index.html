@@ -669,16 +669,32 @@ const SONGS=[
 ];
 const SND={AC:null,musicOn:false,sfxOn:true,vol:.6,timer:null,bufs:{},pos:0,nextT:0,phrase:[],motif:null,air:null,songIdx:0,switching:false,
   hz(s){return 146.83*Math.pow(2,(s+this.tr)/12)},
-  // Point the engine at a song; if music is playing, fade the old song's bus out and start the new one on a fresh bus
-  setSong(i){const s=SONGS[i]||SONGS[0];this.songIdx=SONGS.indexOf(s);
-    const apply=()=>{this.cur=s;this.P=s.P;this.MEL=s.MEL;this.R=s.R;this.SECS=s.SECS;this.E=60/s.bpm/2*(this.slow||1);this.tr=s.tr;this.motif=null;this.phrase=[];this.pos=0};
+  // Point the engine at a song; if music is playing, fade the old song's bus out and start the new one on a fresh bus.
+  // Every time a song starts it gets a fresh arrangement (see plan), so it never plays back the same way twice.
+  setSong(i,o={}){const s=SONGS[i]||SONGS[0];this.songIdx=SONGS.indexOf(s);
+    const apply=()=>{this.cur=s;this.P=s.P;this.MEL=s.MEL;this.R=s.R;this.SECS=s.SECS;this.plan();this.E=60/s.bpm/2*(this.slow||1)/this.nudge;this.motif=null;this.phrase=[];this.pos=0};
+    if(this.onSong)setTimeout(()=>this.onSong(s.name),0);
     if(!this.AC){apply();return}
-    const c=this.AC,t=c.currentTime,old=this.mus,oldAir=this.air;this.air=null;this.switching=true;
-    old.gain.cancelScheduledValues(t);old.gain.setValueAtTime(old.gain.value,t);old.gain.linearRampToValueAtTime(0,t+1.2);
-    if(oldAir)oldAir.forEach(n=>{try{n.stop(t+1.3)}catch(e){}});
-    setTimeout(()=>{try{old.disconnect()}catch(e){}},4000);
+    const c=this.AC,t=c.currentTime,old=this.mus,oldAir=this.air,fade=o.fade||1.2,was=this.nextT;this.air=null;this.switching=true;
+    const f0=o.gap?Math.max(t,was):t;// an automatic change fades from the moment the old piece ends
+    old.gain.cancelScheduledValues(t);old.gain.setValueAtTime(old.gain.value,f0);old.gain.linearRampToValueAtTime(0,f0+fade);
+    if(oldAir)oldAir.forEach(n=>{try{n.stop(f0+fade+.1)}catch(e){}});
+    setTimeout(()=>{try{old.disconnect()}catch(e){}},(f0-t+fade+3)*1000);
     apply();this.newBus();this.switching=false;
-    if(this.musicOn){this.nextT=c.currentTime+.9;this.startAir(this.nextT)}},
+    if(this.musicOn){this.nextT=Math.max(c.currentTime+.9,o.gap?was+o.gap:0);this.startAir(o.gap?f0:c.currentTime+.9)}},
+  // A fresh arrangement: intro, a shuffled run of the song's sections (no section twice in a row), then a closing cadence.
+  // Each block draws its chord order from variants of the song's progressions, and each play shifts key and tempo a little.
+  plan(){const s=this.cur,pick=a=>a[Math.floor(Math.random()*a.length)],[P0,P1]=s.P;
+    const V=[P0,P1,[...P0.slice(2),...P0.slice(0,2)],[...P1.slice(2),...P1.slice(0,2)],[P0[0],P1[1],P0[2],P1[3]],[P1[0],P0[1],P1[2],P0[3]],[P0[0],P0[1],P1[2],P1[3]]];
+    const kinds=[...new Set(s.SECS.filter(x=>x!=='intro'))],n=4+Math.floor(Math.random()*3),mid=[];
+    while(mid.length<n){const k=pick(kinds),prev=mid[mid.length-1];if(k===prev||(!mid.length&&k==='breath'))continue;mid.push(k)}
+    ['A','B'].forEach(k=>{if(kinds.includes(k)&&!mid.includes(k))mid[1+Math.floor(Math.random()*(n-1))]=k});
+    let last=P0;this.arr=[{sec:'intro',prog:P0},...mid.map(sec=>{let v;do v=pick(V);while(v===last);last=v;return{sec,prog:v}}),{sec:'end',prog:[P0[0],P0[0],P0[0],P0[0]]}];
+    this.len=(this.arr.length-1)*64+5*8;this.tr=s.tr+pick([-2,0,0,2]);this.nudge=.96+Math.random()*.08},
+  // Auto: when a piece ends, move on to another song: each round plays every other song once in a shuffled order, so nothing repeats until the rest have played
+  nextPiece(){if(this.auto){if(!this.bag||!this.bag.length){this.bag=SONGS.map((_,k)=>k).filter(k=>k!==this.songIdx).sort(()=>Math.random()-.5)}
+      this.setSong(this.bag.shift(),{fade:4,gap:this.E*6})}
+    else{const g=this.E*8;this.plan();this.E=60/this.cur.bpm/2*(this.slow||1)/this.nudge;this.pos=0;this.motif=null;this.nextT+=g}},
   newBus(){const c=this.AC,G=v=>{const n=c.createGain();n.gain.value=v;return n};
     this.mus=G(1);this.mus.connect(this.vg);
     this.mel=c.createStereoPanner();this.mel.pan.value=-.15;this.mel.connect(this.mus);
@@ -742,7 +758,11 @@ const SND={AC:null,musicOn:false,sfxOn:true,vol:.6,timer:null,bufs:{},pos:0,next
       const last=k===rh.length-1;if(last){let best=idx,bd=99;M.forEach((n,j)=>{if(cp.has(((n%12)+12)%12)&&Math.abs(j-idx)<bd){bd=Math.abs(j-idx);best=j}});idx=best}
       const nextE=last?16:rh[k+1],dur=Math.min(5,(nextE-e)*this.E+(last?1.6:.9));
       return{e,semi:M[idx],dur,slide:dur>1.1&&idx>0&&Math.random()<.35?M[idx]-M[idx-1]:0,trem:last&&sec==='B'&&Math.random()<.25}})},
-  step(i,t){const E=this.E,bar=Math.floor(i/8),e=i%8,block=Math.floor(bar/8),sec=this.SECS[block%this.SECS.length],ch=this.P[block%2][Math.floor((bar%8)/2)],half=bar%2,e16=half*8+e;
+  step(i,t){const E=this.E,bar=Math.floor(i/8),e=i%8,block=Math.floor(bar/8),blk=this.arr[Math.min(block,this.arr.length-1)],sec=blk.sec,ch=blk.prog[Math.floor((bar%8)/2)],half=bar%2,e16=half*8+e;
+    if(sec==='end'){const b=bar%8;// closing cadence: the home chord rings out under one last falling line and a bell
+      if(b===0&&e===0){this.pad(t,ch.p,5*8*E+1);this.bass(t,ch.b,5*8*E*.8,.16);this.phrase=[]}
+      if(b===0&&e===4){const top=[...ch.p].sort((x,y)=>y-x);[0,1,2].forEach(k=>this.play(t+k*E*1.5,top[k]+12,.3-k*.06,this.mel,{dur:5,bright:this.cur.bright}))}
+      if(b===2&&e===0)this.bell(t,ch.p[0]+24,.05);return}
     const melodic=sec==='A'||sec==='B'||sec==='A2';
     if(half===0&&e===0){this.pad(t,ch.p,8*E*2+2.5);if(sec!=='breath')this.bass(t,ch.b,16*E-.3);else this.bass(t,ch.b,16*E-.3,.1);
       this.phrase=melodic&&!(Math.floor(bar/2)%2===1&&Math.random()<this.cur.rest)?this.makePhrase(ch,sec):[]}
@@ -758,13 +778,13 @@ const SND={AC:null,musicOn:false,sfxOn:true,vol:.6,timer:null,bufs:{},pos:0,next
     if(sec==='A2'&&bar%4===3&&e===4&&Math.random()<.6)this.bell(t,ch.p[3]+24,.025);
     if(this.cur.drops&&Math.random()<.1)this.play(t+Math.random()*E,this.MEL[7+Math.floor(Math.random()*4)]+12,.04+Math.random()*.03,this.mus,{dur:1,bright:.85,lp:6500,pan:Math.random()*1.6-.8});
     if(this.cur.drum&&melodic&&(e===0||e===5||(half===1&&e===3)))this.drum(t,e===0?.2:.11)},
-  schedUntil(tEnd){while(this.nextT<tEnd){this.step(this.pos,this.nextT);this.pos++;this.nextT+=this.E}},
+  schedUntil(tEnd){let guard=0;while(this.nextT<tEnd&&guard++<64){if(this.pos>=this.len){this.nextPiece();continue}this.step(this.pos,this.nextT);this.pos++;this.nextT+=this.E}},
   setMusic(on){this.musicOn=on;const c=this.init();if(!c)return;const t=c.currentTime;this.vg.gain.cancelScheduledValues(t);this.vg.gain.setValueAtTime(this.vg.gain.value,t);
     if(on){if(this.nextT<t+.1){this.nextT=t+.15;this.pos=Math.ceil(this.pos/16)*16}this.vg.gain.linearRampToValueAtTime(this.vol*.9,t+3);if(!this.air)this.startAir(t);
       if(!this.timer)this.timer=setInterval(()=>{if(this.musicOn&&!this.switching&&this.AC.state==='running')this.schedUntil(this.AC.currentTime+1.2)},120);this.schedUntil(t+1.2)}
     else{this.vg.gain.linearRampToValueAtTime(0,t+1.5);clearInterval(this.timer);this.timer=null;this.stopAir(t+1.6)}},
   // Zen plays every song a little slower
-  setSlow(on){this.slow=on?1.3:1;if(this.cur)this.E=60/this.cur.bpm/2*this.slow},
+  setSlow(on){this.slow=on?1.3:1;if(this.cur)this.E=60/this.cur.bpm/2*this.slow/(this.nudge||1)},
   setVol(v){this.vol=v;if(this.AC&&this.musicOn){const t=this.AC.currentTime;this.vg.gain.cancelScheduledValues(t);this.vg.gain.setTargetAtTime(v*.9,t,.2)}},
   // Tile-on-tile clack: a short noise transient plus a few inharmonic modes, as ivory or bone rings when struck
   clack(t,v=1,pitch=1,pan=0){const c=this.AC,out=c.createStereoPanner();out.pan.value=pan;out.connect(this.sfx);
@@ -1172,14 +1192,18 @@ document.addEventListener('keydown',e=>{if($('rec').classList.contains('on')){if
   if(e.key==='h')hint();else if(e.key==='u'||(e.key==='z'&&(e.ctrlKey||e.metaKey)))undo();else if(e.key==='Escape')$('win').classList.remove('on')});
 const ro=new ResizeObserver(()=>fit());ro.observe($('stage'));addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);
 
-SND.setSong(store.get('song')||0);
+// Song: 'auto' (the default) moves from song to song on its own; a number pins one song, which still re-arranges itself each time round
+if(!store.get('songAuto1')){store.set('songAuto1',true);store.set('song','auto')}
+const songPref=store.get('song')??'auto';SND.auto=songPref==='auto';SND.setSong(SND.auto?Math.floor(Math.random()*SONGS.length):(+songPref||0));
 const wantMusic=store.get('music')===true;SND.sfxOn=store.get('sfx')!==false;SND.vol=(store.get('vol')??60)/100;
 $('vol').value=Math.round(SND.vol*100);$('bSfx').setAttribute('aria-pressed',SND.sfxOn);$('bMus').setAttribute('aria-pressed',wantMusic);
 $('bMus').onclick=()=>{const on=!SND.musicOn;SND.setMusic(on);$('bMus').setAttribute('aria-pressed',on);store.set('music',on)};
 $('bSfx').onclick=()=>{SND.sfxOn=!SND.sfxOn;$('bSfx').setAttribute('aria-pressed',SND.sfxOn);store.set('sfx',SND.sfxOn);SND.tick()};
-$('song').innerHTML=SONGS.map((s,i)=>`<option value="${i}">${s.name}</option>`).join('');
-$('song').value=SND.songIdx;
-$('song').onchange=()=>{const i=+$('song').value;store.set('song',i);SND.setSong(i);
+$('song').innerHTML=`<option value="auto">Auto · ${SND.cur.name}</option>`+SONGS.map((s,i)=>`<option value="${i}">${s.name}</option>`).join('');
+$('song').value=SND.auto?'auto':SND.songIdx;
+SND.onSong=name=>{const o=$('song').options[0];o.textContent='Auto · '+name};
+$('song').onchange=()=>{const v=$('song').value;store.set('song',v==='auto'?'auto':+v);SND.auto=v==='auto';SND.bag=null;
+  if(v!=='auto')SND.setSong(+v);
   if(!SND.musicOn){SND.setMusic(true);$('bMus').setAttribute('aria-pressed',true);store.set('music',true)}};
 $('vol').oninput=e=>{const v=e.target.value/100;SND.setVol(v);store.set('vol',e.target.value)};
 if(wantMusic)document.addEventListener('pointerdown',function f(ev){document.removeEventListener('pointerdown',f);if(ev.target.id!=='bMus'&&!SND.musicOn)SND.setMusic(true)});
