@@ -199,13 +199,14 @@ background:radial-gradient(circle at 35% 28%,#fff3c4 0,#f2d27e 30%,#c9973c 70%,#
 .drawer .seg button{color:#e9d6b0}
 .drawer .seg button[aria-pressed=true]{color:#fbe7b0;text-shadow:0 1px 0 rgba(0,0,0,.35);background:radial-gradient(ellipse 90% 70% at 35% 0%,rgba(255,255,255,.22),rgba(255,255,255,0) 60%),linear-gradient(180deg,#c23a2f,#9c2a22 60%,#82211a);
 box-shadow:inset 0 0 0 1px #82211a,inset 0 0 0 2px rgba(243,210,124,.65),0 2px 5px rgba(0,0,0,.45)}
+body.zen .st-time{display:none}
 .lrow{min-height:34px}
-.lg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:2px 0 8px}
-.lg button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:0;padding:9px 4px 7px;border-radius:12px;font-size:12px;line-height:1.1;color:#cdbb98;
+.lgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:2px 0 8px}
+.lgrid button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:0;padding:9px 4px 7px;border-radius:12px;font-size:12px;line-height:1.1;color:#cdbb98;
 background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(0,0,0,.2));border:1px solid rgba(201,151,60,.35);box-shadow:none}
-.lg button svg{width:100%;height:34px;margin-bottom:3px}
-.lg button small{font-size:10.5px;opacity:.7}
-.lg button[aria-pressed=true]{color:#fbe7b0;border-color:#e3b25a;background:linear-gradient(180deg,rgba(232,184,74,.14),rgba(232,184,74,.04));box-shadow:inset 0 0 0 1px rgba(255,236,180,.25),0 0 0 2px rgba(179,50,42,.85),0 0 0 3.5px rgba(232,184,74,.5)}
+.lgrid button svg{width:100%;height:34px;margin-bottom:3px}
+.lgrid button small{font-size:10.5px;opacity:.7}
+.lgrid button[aria-pressed=true]{color:#fbe7b0;border-color:#e3b25a;background:linear-gradient(180deg,rgba(232,184,74,.14),rgba(232,184,74,.04));box-shadow:inset 0 0 0 1px rgba(255,236,180,.25),0 0 0 2px rgba(179,50,42,.85),0 0 0 3.5px rgba(232,184,74,.5)}
 .drawer .sw button{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(0,0,0,.2));border:1px solid rgba(201,151,60,.35);color:#cdbb98}
 .drawer .sw button[aria-pressed=true]{color:#fbe7b0;border-color:#e3b25a;background:linear-gradient(180deg,rgba(232,184,74,.14),rgba(232,184,74,.04));box-shadow:inset 0 0 0 1px rgba(255,236,180,.25),0 0 0 2px rgba(179,50,42,.85),0 0 0 3.5px rgba(232,184,74,.5)}
 .drawer .switch{background:linear-gradient(180deg,rgba(0,0,0,.4),rgba(0,0,0,.15)),#3a1c0e;border:1px solid #8a6020;box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
@@ -229,7 +230,7 @@ box-shadow:inset 0 -1px 0 rgba(232,184,74,.55),inset 0 1px 0 rgba(255,214,170,.3
 <div class="top">
 <div class="brand"><span class="seal" aria-hidden="true">麻將</span><div class="bt"><span class="name">Mahjong</span><small id="sub">Daily</small></div></div>
 <div class="stats">
-<div class="stat"><span>Time</span><strong id="tm">0:00</strong></div><i class="dv"></i>
+<div class="stat st-time"><span>Time</span><strong id="tm">0:00</strong></div><i class="dv st-time"></i>
 <div class="stat"><span>Pairs<span class="lg"> left</span></span><strong id="pr">72</strong></div><i class="dv"></i>
 <div class="stat" title="Matching pairs you can take right now"><span>Open<span class="lg"> pairs</span></span><strong id="mv">0</strong></div>
 </div>
@@ -251,8 +252,8 @@ box-shadow:inset 0 -1px 0 rgba(232,184,74,.55),inset 0 1px 0 rgba(255,214,170,.3
 <div class="dh"><h2 id="optsH"><span class="dseal" aria-hidden="true">設</span>Settings</h2><button id="bOptsX" class="ib" aria-label="Close settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div class="dbody">
 <section><h3 data-c="局">Game</h3>
-<div class="row"><span>Mode</span><div class="seg" role="group" aria-label="Mode"><button id="mDaily" aria-pressed="true">Daily</button><button id="mRandom" aria-pressed="false">Random</button></div></div>
-<div class="row lrow"><span>Layout</span></div><div class="lg" role="group" aria-label="Layout" id="laySeg"></div>
+<div class="row"><span>Mode</span><div class="seg" role="group" aria-label="Mode"><button id="mDaily" aria-pressed="true">Daily</button><button id="mRandom" aria-pressed="false">Random</button><button id="mZen" aria-pressed="false">Zen</button></div></div>
+<div class="row lrow"><span>Layout</span></div><div class="lgrid" role="group" aria-label="Layout" id="laySeg"></div>
 <select id="lay" hidden></select>
 </section>
 <section><h3 data-c="桌">Table</h3><div class="sw" id="tblSw"></div>
@@ -575,7 +576,7 @@ const SND={AC:null,musicOn:false,sfxOn:true,vol:.6,timer:null,bufs:{},pos:0,next
   hz(s){return 146.83*Math.pow(2,(s+this.tr)/12)},
   // Point the engine at a song; if music is playing, fade the old song's bus out and start the new one on a fresh bus
   setSong(i){const s=SONGS[i]||SONGS[0];this.songIdx=SONGS.indexOf(s);
-    const apply=()=>{this.cur=s;this.P=s.P;this.MEL=s.MEL;this.R=s.R;this.SECS=s.SECS;this.E=60/s.bpm/2;this.tr=s.tr;this.motif=null;this.phrase=[];this.pos=0};
+    const apply=()=>{this.cur=s;this.P=s.P;this.MEL=s.MEL;this.R=s.R;this.SECS=s.SECS;this.E=60/s.bpm/2*(this.slow||1);this.tr=s.tr;this.motif=null;this.phrase=[];this.pos=0};
     if(!this.AC){apply();return}
     const c=this.AC,t=c.currentTime,old=this.mus,oldAir=this.air;this.air=null;this.switching=true;
     old.gain.cancelScheduledValues(t);old.gain.setValueAtTime(old.gain.value,t);old.gain.linearRampToValueAtTime(0,t+1.2);
@@ -667,6 +668,8 @@ const SND={AC:null,musicOn:false,sfxOn:true,vol:.6,timer:null,bufs:{},pos:0,next
     if(on){if(this.nextT<t+.1){this.nextT=t+.15;this.pos=Math.ceil(this.pos/16)*16}this.vg.gain.linearRampToValueAtTime(this.vol*.9,t+3);if(!this.air)this.startAir(t);
       if(!this.timer)this.timer=setInterval(()=>{if(this.musicOn&&!this.switching&&this.AC.state==='running')this.schedUntil(this.AC.currentTime+1.2)},120);this.schedUntil(t+1.2)}
     else{this.vg.gain.linearRampToValueAtTime(0,t+1.5);clearInterval(this.timer);this.timer=null;this.stopAir(t+1.6)}},
+  // Zen plays every song a little slower
+  setSlow(on){this.slow=on?1.3:1;if(this.cur)this.E=60/this.cur.bpm/2*this.slow},
   setVol(v){this.vol=v;if(this.AC&&this.musicOn){const t=this.AC.currentTime;this.vg.gain.cancelScheduledValues(t);this.vg.gain.setTargetAtTime(v*.9,t,.2)}},
   tick(v=1){if(!this.sfxOn||!this.init())return;const c=this.AC,t=c.currentTime,s=c.createBufferSource(),bp=c.createBiquadFilter(),gn=c.createGain();
     s.buffer=this.noise;bp.type='bandpass';bp.frequency.value=2200+Math.random()*400;bp.Q.value=1.4;gn.gain.setValueAtTime(.22*v,t);gn.gain.exponentialRampToValueAtTime(.0001,t+.035);s.connect(bp).connect(gn).connect(this.sfx);s.start(t);s.stop(t+.05);
@@ -712,7 +715,7 @@ function newGame(fresh){
     const fc=deal(S.map((_,i)=>i),pairs,R);orig=S.map((_,i)=>fc[i]);faces=orig.slice();alive=S.map(()=>true);
     hist=[];elapsed=0;hints=0;shuffles=0;store.set(saveKey(),null)}
   $('tm').textContent=fmt(Math.floor(elapsed/1000));
-  $('sub').textContent=mode==='daily'?`Daily · ${new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}`:'Random deal';
+  $('sub').textContent=mode==='daily'?`Daily · ${new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}`:mode==='zen'?'Zen · endless deals':'Random deal';
   const prev=mode==='daily'?store.get('daily:'+seedTxt):null;
   build();update();
   if(resume&&(elapsed>=1000||hist.length||!alive.every(Boolean))){note(`Welcome back. Picked up where you left off at <b>${fmt(Math.floor(elapsed/1000))}</b>.`,4500);return}
@@ -800,7 +803,8 @@ function update(){
   const dim=$('dim').checked;els.forEach((e,i)=>{if(!alive[i])return;e.classList.toggle('blk',dim&&!free(i,alive))});
   const left=alive.filter(Boolean).length/2;$('pr').textContent=left;const mv=movesList();$('mv').textContent=mv.length;
   $('bShuf').classList.toggle('hot',left>0&&mv.length===0);
-  if(left>0&&mv.length===0)note('No moves left. Tap <b>Shuffle</b> to re-deal the remaining tiles.');
+  if(left>0&&mv.length===0){if(mode==='zen'){note('No moves left, so the tiles are being reshuffled for you.',2600);clearTimeout(zenT);zenT=setTimeout(()=>{if(mode==='zen'&&!done&&!movesList().length)shuffle()},1100)}
+    else note('No moves left. Tap <b>Shuffle</b> to re-deal the remaining tiles.')}
   if(left===0&&!done)win();
   analyze();
 }
@@ -808,7 +812,7 @@ function update(){
 let noteT;function note(h,ms=5000){const n=$('note');n.innerHTML=h;n.classList.add('show');clearTimeout(noteT);noteT=setTimeout(()=>n.classList.remove('show'),ms)}
 function tick(){if(timerOn){$('tm').textContent=fmt(Math.floor((elapsed+Date.now()-start)/1000));if(Date.now()-lastSave>5000)saveGame()}}
 setInterval(tick,500);
-function startTimer(){if(!timerOn&&!done&&!paused){timerOn=true;start=Date.now()}}
+function startTimer(){if(!timerOn&&!done&&!paused&&mode!=='zen'){timerOn=true;start=Date.now()}}
 function stopTimer(){if(timerOn){elapsed+=Date.now()-start;timerOn=false}}
 let hidRunning=false;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hidRunning=timerOn;stopTimer();saveGame()}else if(hidRunning&&!done&&!paused)startTimer()});
@@ -915,7 +919,9 @@ function shuffle(){if(done||paused)return;const idx=S.map((_,i)=>i).filter(i=>al
 
 function streak(){let n=0;const d=new Date();for(;;){if(store.get('daily:'+dayKey(d)+'|'+layout)!=null){n++;d.setDate(d.getDate()-1)}else break}return n}
 let lastResult='';
-function win(){done=true;stopTimer();SND.win();haptic('success');const secs=Math.round(elapsed/1000);$('tm').textContent=fmt(secs);
+let zenT;
+function win(){if(mode==='zen'){done=true;SND.win();haptic('success');store.set(saveKey(),null);note('Board cleared. A fresh one is on its way.',2600);clearTimeout(zenT);zenT=setTimeout(()=>{if(mode==='zen')newGame(true)},2800);return}
+  done=true;stopTimer();SND.win();haptic('success');const secs=Math.round(elapsed/1000);$('tm').textContent=fmt(secs);
   const bk='best:'+layout;const best=store.get(bk);const nb=best==null||secs<best;if(nb)store.set(bk,secs);
   store.set(saveKey(),null);
   let stk=0;if(mode==='daily'){const dk='daily:'+seedTxt;if(store.get(dk)==null)store.set(dk,secs);stk=streak()}
@@ -936,8 +942,9 @@ $('wRand').onclick=()=>{$('win').classList.remove('on');setMode('random')};
 $('wClose').onclick=()=>$('win').classList.remove('on');
 $('wAgain').onclick=restart;
 $('bPause').onclick=()=>setPause(true);$('pResume').onclick=()=>setPause(false);$('pRestart').onclick=restart;$('pNew').onclick=()=>newGame(true);
-function setMode(m){saveGame();mode=m;$('mDaily').setAttribute('aria-pressed',m==='daily');$('mRandom').setAttribute('aria-pressed',m==='random');store.set('mode',m);newGame()}
-$('mDaily').onclick=()=>setMode('daily');$('mRandom').onclick=()=>setMode('random');
+function showMode(){['daily','random','zen'].forEach(k=>$('m'+k[0].toUpperCase()+k.slice(1)).setAttribute('aria-pressed',mode===k));document.body.classList.toggle('zen',mode==='zen');SND.setSlow(mode==='zen')}
+function setMode(m){saveGame();clearTimeout(zenT);mode=m;showMode();store.set('mode',m);newGame()}
+$('mDaily').onclick=()=>setMode('daily');$('mRandom').onclick=()=>setMode('random');$('mZen').onclick=()=>setMode('zen');
 $('lay').onchange=()=>{saveGame();store.set('layout',$('lay').value);newGame()};
 // Table surfaces: seamless noise tiles, each layer adding matched dark and light flecks
 const nz=layers=>{let d='',g='';layers.forEach((L,k)=>{const a=L.a,tb=`<feTurbulence type='fractalNoise' baseFrequency='${L.f}' numOctaves='${L.o}' seed='${L.s}' stitchTiles='stitch'/>`;
@@ -1000,7 +1007,7 @@ const sl=store.get('layout');$('lay').value=(sl&&LAY[sl])?sl:(innerWidth<700?'to
 $('dim').checked=store.get('dim')??innerWidth<700;$('warn').checked=store.get('warn')??true;
 $('tbl').value=store.get('table')||'jade';$('tls').value=store.get('tiles')||'ivory';$('lbl').checked=store.get('labels')===true;
 FACE=FACES[$('lbl').checked?1:0];applyLook();
-mode=store.get('mode')||'daily';$('mDaily').setAttribute('aria-pressed',mode==='daily');$('mRandom').setAttribute('aria-pressed',mode==='random');
+mode=store.get('mode');if(!['daily','random','zen'].includes(mode))mode='daily';showMode();
 newGame();syncPickers();
 if(document.fonts)document.fonts.ready.then(fit);
 
