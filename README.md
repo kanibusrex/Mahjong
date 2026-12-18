@@ -3,6 +3,8 @@
 A single-file mahjong solitaire game: match free pairs of tiles to clear the board.
 
 - Daily puzzle with streaks, random deals (every deal is solvable), or Zen: no clock and no records, slower music, gentle auto-reshuffles and endless fresh deals
+- Records page: games played and cleared, win rate, day streaks, a daily calendar, best and average times per layout, and a chart of your recent times
+- 14 collectible seals (first clear, streaks, speed, every layout, night owl and more), stamped onto the win scroll when earned
 - Seven layouts: Garden (36, quick), Spider (52), Fortress (64), Tower (82, made for phones), Dragon (114), Pyramid (130) and Turtle (144), chosen from a picker with an outline of each
 - Hint, undo and shuffle: hints follow a winning path found by a built-in solver
 - Dead-end warning: tells you the moment a move makes the board unwinnable, and how many moves to undo

@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700&display=swap&text=一二三四五六七八九萬東南西北中發梅蘭菊竹春夏秋冬麻將提悔洗新停和設局桌牌樂助" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700&display=swap&text=一二三四五六七八九萬東南西北中發梅蘭菊竹春夏秋冬麻將提悔洗新停和設局桌牌樂助錄總曆印初淨速疾恆週月龜龍遊十百純夜" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--felt:#0f4a3a;--deep:#0a3327;--line:#2a6b55;--back:#2e8a66;--ink:#f3ecd9;--soft:#b9cfc3;--gold:#e8b84a;--red:#d9483b;--ivory:#fbf6ea;
 --back2:#1f6a4d;
@@ -199,6 +199,51 @@ background:radial-gradient(circle at 35% 28%,#fff3c4 0,#f2d27e 30%,#c9973c 70%,#
 .drawer .seg button{color:#e9d6b0}
 .drawer .seg button[aria-pressed=true]{color:#fbe7b0;text-shadow:0 1px 0 rgba(0,0,0,.35);background:radial-gradient(ellipse 90% 70% at 35% 0%,rgba(255,255,255,.22),rgba(255,255,255,0) 60%),linear-gradient(180deg,#c23a2f,#9c2a22 60%,#82211a);
 box-shadow:inset 0 0 0 1px #82211a,inset 0 0 0 2px rgba(243,210,124,.65),0 2px 5px rgba(0,0,0,.45)}
+/* Records panel */
+.drawer.wide{width:min(560px,100vw)}
+.recbtn{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;text-align:left;width:100%;margin:4px 0 6px;padding:10px 14px;min-height:58px;border-radius:12px;color:#fbe7b0;font-weight:600;
+background:linear-gradient(180deg,rgba(255,226,180,.1),rgba(0,0,0,.15)),var(--wood),#5e2c17;background-size:100% 100%,360px 360px;border:1px solid #b8873a;box-shadow:inset 0 0 0 2px #3c1b0c,inset 0 0 0 3px rgba(232,184,74,.45),0 2px 6px rgba(0,0,0,.35)}
+.recbtn .dseal{grid-row:1/3}.recbtn small{grid-column:2;color:#d9c39a;font-weight:400;font-size:12px}
+.dseal.sm{width:30px;height:30px;font-size:17px}
+.drawer .chip{max-width:none;border-radius:6px;color:#5b4a34;background:linear-gradient(145deg,#fffdf4,#efe4c8);padding:8px 4px 7px;text-align:center;font-size:11.5px;line-height:1.2;
+box-shadow:inset 0 -1px 0 rgba(0,0,0,.06),1px 1px 0 #e1d3b0,2px 2px 0 var(--tb1),3px 3px 0 var(--tb2),3px 5px 8px rgba(0,0,0,.3)}
+.drawer .chip strong{display:block;font-size:20px;color:#2a1a10;font-variant-numeric:tabular-nums}
+.rtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;margin:4px 4px 8px 0}
+.cal{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));grid-template-rows:repeat(7,auto);grid-auto-flow:column;gap:3px;margin:4px 0 8px}
+.cal i,.calkey i{display:block;aspect-ratio:1;border-radius:3px;background:rgba(255,240,210,.07);box-shadow:inset 0 0 0 1px rgba(255,240,210,.06)}
+.cal i.cal-f{background:none;box-shadow:none}
+.cal i.cal-1,.calkey i.cal-1{background:#9e3a2e}
+.cal i.cal-2,.calkey i.cal-2{background:#e3644c;box-shadow:inset 0 0 0 1px rgba(255,220,190,.35)}
+.calkey{display:flex;gap:16px;font-size:12px;color:#cdbb98}.calkey span{display:flex;align-items:center;gap:6px}.calkey i{width:12px}
+.rtab{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.rtab th,.rtab td{padding:7px 6px;text-align:right;border-bottom:1px solid rgba(201,151,60,.18)}
+.rtab th[scope=row],.rtab thead th:first-child{text-align:left}
+.rtab thead th{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#cdbb98}
+.rtab tbody th{font-weight:600;color:#f6e7c8}.rtab td{color:#e9d6b0}
+.rseg{flex-wrap:wrap;border-radius:16px;margin:2px 0 10px}.rseg button{min-height:32px;padding:0 12px;font-size:13px}
+.chart{position:relative}.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .gl{stroke:rgba(255,240,210,.1);stroke-width:1}.chart .base{stroke:rgba(255,240,210,.35);stroke-width:1}
+.chart .ax{font:10px Sora,sans-serif;fill:#b9a684}.chart .bl{font:600 10px Sora,sans-serif;fill:#f6e7c8;paint-order:stroke;stroke:#2a1d14;stroke-width:3px;stroke-linejoin:round}.chart .bref{stroke:#f2d27e;stroke-width:1;stroke-dasharray:3 3;opacity:.7}
+.chart .b{fill:#c9973c}.chart .b.best{fill:#f2d27e}.chart .hit{fill:transparent}
+.chart .bar{cursor:pointer;outline:none}.chart .bar.hov .b,.chart .bar:focus-visible .b{fill:#fff0c2}
+.chart .tip{position:absolute;transform:translate(-50%,-100%);pointer-events:none;white-space:nowrap;background:#f6ead2;color:#2a1a10;border:1px solid #b8873a;border-radius:8px;padding:4px 9px;font-size:12px;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.rnote{margin:6px 0 2px;color:#b9a684;font-size:12px}
+.cnt{margin-left:auto;letter-spacing:.04em;text-transform:none;font-weight:400;color:#b9a684}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px;margin-top:6px}
+.sl{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:12px 6px 10px;border-radius:10px;border:1px dashed rgba(201,151,60,.3);color:#8f7d5c}
+.sl b{display:grid;place-items:center;width:46px;height:46px;border-radius:6px;font:700 26px/1 'Noto Serif SC',serif;color:rgba(232,184,74,.28);box-shadow:inset 0 0 0 1.5px rgba(232,184,74,.25)}
+.sl strong{font-size:12.5px;color:#b9a684}.sl small{font-size:11px;line-height:1.3}
+.sl.on{border:1px solid rgba(232,184,74,.4);background:linear-gradient(180deg,rgba(232,184,74,.08),rgba(0,0,0,0));color:#cdbb98}
+.sl.on b{color:#fbefd8;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.18),rgba(255,255,255,0) 45%),#b3322a;box-shadow:inset 0 0 0 2px #b3322a,inset 0 0 0 3px rgba(251,239,216,.85),0 2px 6px rgba(0,0,0,.45);transform:rotate(-4deg)}
+.sl.on strong{color:#fbe7b0}
+#win .newseals{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 12px;margin:-6px 0 16px}
+#win .newseals:empty{display:none}
+#win .nsl{width:100%;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#a8452f}
+#win .ns{display:flex;align-items:center;gap:7px;font-weight:600;font-size:14px;color:#82211a}
+#win .ns b{display:grid;place-items:center;width:32px;height:32px;border-radius:5px;font-size:19px;color:#fbefd8;background:#b3322a;box-shadow:inset 0 0 0 2px #b3322a,inset 0 0 0 3px rgba(251,239,216,.85);transform:rotate(-4deg);animation:stamp .5s cubic-bezier(.3,1.6,.5,1) both .6s}
+@keyframes stamp{from{transform:scale(2.2) rotate(-12deg);opacity:0}to{transform:rotate(-4deg);opacity:1}}
+#win .wlink{display:block;margin:14px auto 0;min-height:0;padding:4px 8px;background:none;border:0;box-shadow:none;color:#82211a;text-decoration:underline;text-underline-offset:3px;font-size:14px;font-weight:500;text-shadow:none;width:auto}
+#win .wlink:hover{box-shadow:none;color:#b3322a}
 body.zen .st-time{display:none}
 .lrow{min-height:34px}
 .lgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:2px 0 8px}
@@ -252,6 +297,7 @@ box-shadow:inset 0 -1px 0 rgba(232,184,74,.55),inset 0 1px 0 rgba(255,214,170,.3
 <div class="dh"><h2 id="optsH"><span class="dseal" aria-hidden="true">設</span>Settings</h2><button id="bOptsX" class="ib" aria-label="Close settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div class="dbody">
 <section><h3 data-c="局">Game</h3>
+<button id="bRec" class="recbtn"><span class="dseal sm" aria-hidden="true">錄</span>Records &amp; seals<small>Your times, streaks and seal album</small></button>
 <div class="row"><span>Mode</span><div class="seg" role="group" aria-label="Mode"><button id="mDaily" aria-pressed="true">Daily</button><button id="mRandom" aria-pressed="false">Random</button><button id="mZen" aria-pressed="false">Zen</button></div></div>
 <div class="row lrow"><span>Layout</span></div><div class="lgrid" role="group" aria-label="Layout" id="laySeg"></div>
 <select id="lay" hidden></select>
@@ -273,6 +319,10 @@ box-shadow:inset 0 -1px 0 rgba(232,184,74,.55),inset 0 1px 0 rgba(255,214,170,.3
 <p class="keys"><kbd>H</kbd>hint &nbsp; <kbd>U</kbd>undo &nbsp; <kbd>P</kbd>pause &nbsp; <kbd>Esc</kbd>close</p>
 </section>
 </div>
+</aside>
+<aside class="drawer wide" id="rec" role="dialog" aria-modal="true" aria-labelledby="recH">
+<div class="dh"><h2 id="recH"><span class="dseal" aria-hidden="true">錄</span>Records</h2><button id="bRecX" class="ib" aria-label="Close records"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="dbody" id="recBody"></div>
 </aside>
 
 <style>
@@ -358,7 +408,9 @@ main{padding:8px 6px calc(96px + var(--safe-bottom))}
 <div class="big" id="wt">0:00</div>
 <div class="chips" id="wc"></div>
 <p id="wd"></p>
+<div class="newseals" id="wSeals"></div>
 <div class="row"><button id="wCopy">Copy result</button><button id="wRand">Play random</button><button class="alt" id="wAgain">Replay deal</button><button class="alt" id="wClose">View board</button></div>
+<button class="wlink" id="wRec">See your records &amp; seals</button>
 </div>
 </div>
 
@@ -702,18 +754,18 @@ function allPairs(R){const p=[];for(let f=0;f<34;f++)p.push([f,f],[f,f]);p.push(
 // Save / resume: one saved game per mode and layout
 const saveKey=()=>`save:${mode}:${layout}`;
 function saveGame(){if(!S||!faces)return;if(done||!alive.some(Boolean)){store.set(saveKey(),null);return}
-  lastSave=Date.now();store.set(saveKey(),{v:1,seedTxt,orig,faces,alive,hist,elapsed:elapsed+(timerOn?Date.now()-start:0),hints,shuffles})}
+  lastSave=Date.now();store.set(saveKey(),{v:1,seedTxt,orig,faces,alive,hist,elapsed:elapsed+(timerOn?Date.now()-start:0),hints,shuffles,counted})}
 function newGame(fresh){
   stopTimer();setPause(false);
   layout=$('lay').value;S=LAY[layout]();rel();
   const daily=`${dayKey(new Date())}|${layout}`,sv=fresh?null:store.get(saveKey());
   const resume=!!(sv&&sv.v===1&&sv.faces&&sv.faces.length===S.length&&sv.alive.some(Boolean)&&(mode!=='daily'||sv.seedTxt===daily));
   sel=null;start=0;timerOn=false;done=false;
-  if(resume){({seedTxt,orig,faces,alive,hist,elapsed,hints,shuffles}=sv)}
+  if(resume){({seedTxt,orig,faces,alive,hist,elapsed,hints,shuffles}=sv);counted=!!(sv.counted||hist.length)}
   else{seedTxt=mode==='daily'?daily:`${Date.now()}|${Math.random()}`;
     const R=rng(hash(seedTxt));const pairs=allPairs(R).slice(0,S.length/2);
     const fc=deal(S.map((_,i)=>i),pairs,R);orig=S.map((_,i)=>fc[i]);faces=orig.slice();alive=S.map(()=>true);
-    hist=[];elapsed=0;hints=0;shuffles=0;store.set(saveKey(),null)}
+    hist=[];elapsed=0;hints=0;shuffles=0;counted=false;store.set(saveKey(),null)}
   $('tm').textContent=fmt(Math.floor(elapsed/1000));
   $('sub').textContent=mode==='daily'?`Daily · ${new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}`:mode==='zen'?'Zen · endless deals':'Random deal';
   const prev=mode==='daily'?store.get('daily:'+seedTxt):null;
@@ -827,7 +879,7 @@ function setPause(on){
 
 function restart(){
   setPause(false);stopTimer();$('win').classList.remove('on');
-  faces=orig.slice();alive=S.map(()=>true);hist=[];sel=null;elapsed=0;hints=0;shuffles=0;done=false;
+  faces=orig.slice();alive=S.map(()=>true);hist=[];sel=null;elapsed=0;hints=0;shuffles=0;done=false;counted=false;
   $('tm').textContent='0:00';store.set(saveKey(),null);build();update();note('Same deal, fresh start.',3000)}
 
 function haptic(style){
@@ -850,7 +902,7 @@ function pick(i){
   if(sel!==null&&key(faces[sel])===key(faces[i])){
     SND.match();haptic('success');
     const a=sel;alive[a]=alive[i]=false;
-    hist.push([a,i]);sel=null;flyPair(a,i);
+    hist.push([a,i]);sel=null;countPlay();flyPair(a,i);
     update();saveGame();return}
   SND.tick();haptic('light');
   if(sel!==null)els[sel].classList.remove('sel');
@@ -917,6 +969,87 @@ function shuffle(){if(done||paused)return;const idx=S.map((_,i)=>i).filter(i=>al
   const fc=deal(idx,pairs,Math.random);if(!fc)return;idx.forEach(i=>{faces[i]=fc[i];els[i].innerHTML=FACE[fc[i]];els[i].setAttribute('aria-label',NAME(fc[i]))});
   shuffles++;SND.shuffle();hist=[];if(sel!==null){els[sel].classList.remove('sel');sel=null}note('Shuffled. Undo history starts fresh from here.');update();saveGame()}
 
+// ---- Records: every finished game is logged; plays count from a deal's first match ----
+let counted=false;
+const LOG=()=>{let l=store.get('log');if(Array.isArray(l))return l;
+  // First run: carry over earlier daily results so past clears aren't lost
+  l=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),m=/^mj:daily:(\d{4}-\d\d-\d\d)\|(\w+)$/.exec(k||'');if(m){const v=store.get(k.slice(3));if(typeof v==='number')l.push({d:m[1],l:m[2],m:'daily',s:v,h:null,x:null})}}}catch(e){}
+  l.sort((a,b)=>a.d<b.d?-1:1);store.set('log',l);return l};
+const plays=()=>store.get('plays')||{};
+function countPlay(){if(counted||mode==='zen')return;counted=true;const p=plays();p[layout]=(p[layout]||0)+1;store.set('plays',p)}
+const dayN=d=>Math.round(new Date(d+'T12:00').getTime()/864e5);
+function streaks(log){const days=[...new Set(log.filter(e=>e.m==='daily').map(e=>dayN(e.d)))].sort((a,b)=>a-b);let best=0,run=0,prev=null;
+  days.forEach(n=>{run=prev!==null&&n===prev+1?run+1:1;best=Math.max(best,run);prev=n});
+  const today=dayN(dayKey(new Date())),set=new Set(days);let cur=0,n=set.has(today)?today:today-1;while(set.has(n)){cur++;n--}return {cur,best}}
+// Seals: earned once, kept with the date
+const SEALS=[
+  ['first','初','First clear','Clear any board',c=>c.log.length>=1],
+  ['clean','淨','Clean hands','Clear a board with no hints or shuffles',c=>c.log.some(e=>e.h===0&&e.x===0)],
+  ['ten','十','Ten clears','Clear ten boards',c=>c.log.length>=10],
+  ['hundred','百','Hundred clears','Clear a hundred boards',c=>c.log.length>=100],
+  ['streak3','恆','Steady','Clear the daily three days running',c=>c.st.best>=3],
+  ['streak7','週','Full week','Clear the daily seven days running',c=>c.st.best>=7],
+  ['streak30','月','Full moon','Clear the daily thirty days running',c=>c.st.best>=30],
+  ['swift','速','Swift','Clear a board of 100+ tiles in under 5 minutes',c=>c.log.some(e=>(LAY[e.l]?LAY[e.l]().length:0)>=100&&e.s<300)],
+  ['flash','疾','Lightning','Clear Garden in under a minute',c=>c.log.some(e=>e.l==='garden'&&e.s<60)],
+  ['turtle','龜','Turtle master','Clear the Turtle',c=>c.log.some(e=>e.l==='turtle')],
+  ['dragon','龍','Dragon tamer','Clear the Dragon',c=>c.log.some(e=>e.l==='dragon')],
+  ['pure','純','Pure pyramid','Clear the Pyramid with no hints or shuffles',c=>c.log.some(e=>e.l==='pyramid'&&e.h===0&&e.x===0)],
+  ['wander','遊','Wanderer','Clear every layout',c=>LAYS.every(([k])=>c.log.some(e=>e.l===k))],
+  ['night','夜','Night owl','Clear a board between midnight and 4 am',c=>c.log.some(e=>e.hr!=null&&e.hr<4)]];
+function checkSeals(){const got=store.get('seals')||{},log=LOG(),c={log,st:streaks(log)},fresh=[];
+  SEALS.forEach(([k,ch,n,d,t])=>{if(!got[k]&&t(c)){got[k]=dayKey(new Date());fresh.push([ch,n])}});store.set('seals',got);return fresh}
+function logWin(secs){const l=LOG();l.push({d:dayKey(new Date()),l:layout,m:mode,s:secs,h:hints,x:shuffles,hr:new Date().getHours()});if(l.length>2000)l.splice(0,l.length-2000);store.set('log',l);
+  if(!counted){counted=true;const p=plays();p[layout]=(p[layout]||0)+1;store.set('plays',p)}}
+
+// ---- Records panel ----
+let recLay=null;
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dLong=d=>new Date(d+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+function renderRec(){const log=LOG(),pl=plays(),st=streaks(log),got=store.get('seals')||{};
+  const won=log.length,played=Math.max(won,Object.values(pl).reduce((a,b)=>a+b,0)),clean=log.filter(e=>e.h===0&&e.x===0).length;
+  const tile=(v,l)=>`<div class="chip"><strong>${v}</strong>${l}</div>`;
+  let h=`<section><h3 data-c="總">Overall</h3><div class="rtiles">${tile(played,'played')+tile(won,'cleared')+tile(played?Math.round(won/played*100)+'%':'–','win rate')+tile(clean,'clean clears')+tile(st.cur,'day streak')+tile(st.best,'best streak')}</div></section>`;
+  // Calendar: 16 weeks of dailies, oldest at left; a shade for cleared, a deeper one for a clean clear
+  const today=new Date();today.setHours(12,0,0,0);const start=new Date(today);start.setDate(start.getDate()-(15*7)-((today.getDay()+6)%7));
+  const byDay={};log.filter(e=>e.m==='daily').forEach(e=>{const o=byDay[e.d]||(byDay[e.d]={n:0,clean:false,list:[]});o.n++;if(e.h===0&&e.x===0)o.clean=true;o.list.push(`${layName(e.l)} ${fmt(e.s)}`)});
+  let cells='';for(let w=0;w<16;w++)for(let r=0;r<7;r++){const d=new Date(start);d.setDate(start.getDate()+w*7+r);if(d>today){cells+='<i class="cal-f"></i>';continue}
+    const k=dayKey(d),o=byDay[k],lvl=o?(o.clean?2:1):0,tip=`${dLong(k)}: ${o?'cleared '+o.list.join(', ')+(o.clean?' (clean)':''):'no daily'}`;
+    cells+=`<i class="cal-${lvl}" style="grid-column:${w+1};grid-row:${r+1}" title="${esc(tip)}" aria-label="${esc(tip)}"></i>`}
+  h+=`<section><h3 data-c="曆">Daily calendar</h3><div class="cal" role="img" aria-label="Daily clears over the last 16 weeks">${cells}</div>
+    <div class="calkey"><span><i class="cal-0"></i>None</span><span><i class="cal-1"></i>Cleared</span><span><i class="cal-2"></i>Clean clear</span></div></section>`;
+  // Per-layout table: also the table view behind the chart
+  const rows=LAYS.map(([k,n])=>{const w=log.filter(e=>e.l===k),p=Math.max(w.length,pl[k]||0),b=w.length?Math.min(...w.map(e=>e.s)):null,a=w.length?Math.round(w.reduce((x,e)=>x+e.s,0)/w.length):null;
+    return `<tr><th scope="row">${n}</th><td>${p}</td><td>${w.length}</td><td>${b==null?'–':fmt(b)}</td><td>${a==null?'–':fmt(a)}</td></tr>`}).join('');
+  h+=`<section><h3 data-c="局">By layout</h3><table class="rtab"><thead><tr><th scope="col">Layout</th><th scope="col">Played</th><th scope="col">Cleared</th><th scope="col">Best</th><th scope="col">Average</th></tr></thead><tbody>${rows}</tbody></table></section>`;
+  // Chart: your last 20 times on one layout, oldest at left
+  const have=LAYS.filter(([k])=>log.some(e=>e.l===k));if(!recLay||!have.some(a=>a[0]===recLay))recLay=(have.find(a=>a[0]===layout)||have[0]||[null])[0];
+  h+=`<section><h3 data-c="速">Recent times</h3>`;
+  if(!recLay)h+=`<p class="rnote">Clear a board to start your chart.</p>`;
+  else{const pts=log.filter(e=>e.l===recLay).slice(-20),mx=Math.max(...pts.map(e=>e.s)),best=Math.min(...pts.map(e=>e.s));
+    const step=mx<=120?30:mx<=600?60:mx<=1800?300:600,top=Math.ceil(mx/step)*step||step,W=320,H=150,L=38,B=20,T=10,bw=(W-L-6)/20;
+    let g='';for(let v=0;v<=top;v+=step){const y=T+(H-T-B)*(1-v/top);g+=`<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" class="gl"/><text x="${L-6}" y="${y+3.5}" text-anchor="end" class="ax">${fmt(v)}</text>`}
+    const bars=pts.map((e,i)=>{const hgt=Math.max(2,(H-T-B)*e.s/top),x=L+3+i*bw,y=H-B-hgt,w=Math.max(3,bw-2);
+      const tip=`${dLong(e.d)} · ${fmt(e.s)}${e.h===0&&e.x===0?' · clean':''}`;
+      return `<g class="bar" tabindex="0" data-tip="${esc(tip)}"><rect class="hit" x="${x-1}" y="${T}" width="${bw}" height="${H-T-B}"/><path d="M${x} ${H-B}V${y+Math.min(4,hgt)}q0 -${Math.min(4,hgt)} ${Math.min(4,w/2)} -${Math.min(4,hgt)}h${w-2*Math.min(4,w/2)}q${Math.min(4,w/2)} 0 ${Math.min(4,w/2)} ${Math.min(4,hgt)}V${H-B}Z" class="${e.s===best?'b best':'b'}"/></g>`}).join('');
+    const by=H-B-Math.max(2,(H-T-B)*best/top)-5;
+    h+=`<div class="seg rseg" role="group" aria-label="Layout for chart">${have.map(([k,n])=>`<button data-v="${k}" aria-pressed="${k===recLay}">${n}</button>`).join('')}</div>
+      <div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Your last ${pts.length} times on ${layName(recLay)}; best ${fmt(best)}">${g}${''}<line x1="${L}" x2="${W}" y1="${H-B}" y2="${H-B}" class="base"/>${bars}
+      <line x1="${L}" x2="${W}" y1="${by+5}" y2="${by+5}" class="bref"/><text x="${W-2}" y="${by+1}" text-anchor="end" class="bl">best ${fmt(best)}</text></svg><div class="tip" id="chTip" hidden></div></div>
+      <p class="rnote">Last ${pts.length} clear${pts.length===1?'':'s'} on ${layName(recLay)}, oldest first. Hover or tap a bar for its date.</p>`}
+  h+=`</section>`;
+  // Seal album
+  const n=Object.keys(got).length;
+  h+=`<section><h3 data-c="印">Seal album <span class="cnt">${n} of ${SEALS.length}</span></h3><div class="album">${SEALS.map(([k,ch,nm,d])=>got[k]?
+    `<div class="sl on"><b>${ch}</b><strong>${nm}</strong><small>${esc(d)}<br>${dLong(got[k])}</small></div>`:
+    `<div class="sl"><b>${ch}</b><strong>${nm}</strong><small>${esc(d)}</small></div>`).join('')}</div></section>`;
+  $('recBody').innerHTML=h;
+  $('recBody').querySelectorAll('.rseg button').forEach(b=>b.onclick=()=>{recLay=b.dataset.v;renderRec()});
+  const tipEl=$('chTip');if(tipEl){const ch=tipEl.parentNode,show=g=>{const r=g.querySelector('.b').getBoundingClientRect(),c=ch.getBoundingClientRect();tipEl.textContent=g.dataset.tip;tipEl.hidden=false;
+      tipEl.style.left=Math.min(Math.max(r.left-c.left+r.width/2,60),c.width-60)+'px';tipEl.style.top=(r.top-c.top-8)+'px';ch.querySelectorAll('.bar').forEach(x=>x.classList.toggle('hov',x===g))};
+    ch.querySelectorAll('.bar').forEach(g=>{g.onpointerenter=()=>show(g);g.onclick=()=>show(g);g.onfocus=()=>show(g)});ch.onpointerleave=()=>{tipEl.hidden=true;ch.querySelectorAll('.bar').forEach(x=>x.classList.remove('hov'))}}}
+function setRec(on){if(on){renderRec();setOpts(false)}$('rec').classList.toggle('on',on);$('scrim').classList.toggle('on',on);if(on)$('bRecX').focus()}
+
 function streak(){let n=0;const d=new Date();for(;;){if(store.get('daily:'+dayKey(d)+'|'+layout)!=null){n++;d.setDate(d.getDate()-1)}else break}return n}
 let lastResult='';
 let zenT;
@@ -925,6 +1058,8 @@ function win(){if(mode==='zen'){done=true;SND.win();haptic('success');store.set(
   const bk='best:'+layout;const best=store.get(bk);const nb=best==null||secs<best;if(nb)store.set(bk,secs);
   store.set(saveKey(),null);
   let stk=0;if(mode==='daily'){const dk='daily:'+seedTxt;if(store.get(dk)==null)store.set(dk,secs);stk=streak()}
+  logWin(secs);const fresh=checkSeals();
+  $('wSeals').innerHTML=fresh.length?`<span class="nsl">New seal${fresh.length>1?'s':''}</span>`+fresh.map(([ch,n])=>`<span class="ns"><b>${ch}</b>${n}</span>`).join(''):'';
   const clean=!hints&&!shuffles,lay=layout[0].toUpperCase()+layout.slice(1);
   const chip=(v,l,gold)=>`<div class="chip${gold?' gold':''}"><strong>${v}</strong>${l}</div>`;
   $('wh').textContent=mode==='daily'?"Today's board cleared":'Board cleared';$('wt').textContent=fmt(secs);
@@ -969,7 +1104,7 @@ $('lbl').onchange=()=>{store.set('labels',$('lbl').checked);FACE=FACES[$('lbl').
 $('warn').onchange=()=>store.set('warn',$('warn').checked);
 $('dim').onchange=()=>{store.set('dim',$('dim').checked);update()};
 $('bHint').onclick=hint;$('bUndo').onclick=undo;$('bShuf').onclick=shuffle;$('bNew').onclick=()=>newGame(true);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('opts').classList.contains('on')){setOpts(false);return}
+document.addEventListener('keydown',e=>{if($('rec').classList.contains('on')){if(e.key==='Escape')setRec(false);return}if(e.key==='Escape'&&$('opts').classList.contains('on')){setOpts(false);return}
   if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT')return;
   if(e.key==='Escape'&&$('opts').classList.contains('on')){setOpts(false);return}
   if($('opts').classList.contains('on'))return;
@@ -992,7 +1127,8 @@ document.addEventListener('visibilitychange',()=>{if(!SND.AC)return;if(document.
 // Settings panel
 function setOpts(on){$('opts').classList.toggle('on',on);$('scrim').classList.toggle('on',on);$('bOpts').setAttribute('aria-expanded',on);
   (on?$('bOptsX'):$('bOpts')).focus({preventScroll:true})}
-$('bOpts').onclick=()=>setOpts(true);$('bOptsX').onclick=()=>setOpts(false);$('scrim').onclick=()=>setOpts(false);
+$('bRec').onclick=()=>setRec(true);$('bRecX').onclick=()=>setRec(false);$('wRec').onclick=()=>{$('win').classList.remove('on');setRec(true)};
+$('bOpts').onclick=()=>setOpts(true);$('bOptsX').onclick=()=>setOpts(false);$('scrim').onclick=()=>{setOpts(false);setRec(false)};
 // Swatches and segmented controls drive the hidden selects the game already listens to
 const TBLC={jade:'#0f4a3a',midnight:'#16284a',lacquer:'#5a1a1a',slate:'#2a2d33'};
 $('tblSw').innerHTML=[...$('tbl').options].map(o=>`<button data-v="${o.value}" aria-pressed="false"><span class="dot"></span>${o.text}</button>`).join('');
