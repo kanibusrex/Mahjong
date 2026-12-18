@@ -723,13 +723,30 @@ const SND={AC:null,musicOn:false,sfxOn:true,vol:.6,timer:null,bufs:{},pos:0,next
   // Zen plays every song a little slower
   setSlow(on){this.slow=on?1.3:1;if(this.cur)this.E=60/this.cur.bpm/2*this.slow},
   setVol(v){this.vol=v;if(this.AC&&this.musicOn){const t=this.AC.currentTime;this.vg.gain.cancelScheduledValues(t);this.vg.gain.setTargetAtTime(v*.9,t,.2)}},
-  tick(v=1){if(!this.sfxOn||!this.init())return;const c=this.AC,t=c.currentTime,s=c.createBufferSource(),bp=c.createBiquadFilter(),gn=c.createGain();
-    s.buffer=this.noise;bp.type='bandpass';bp.frequency.value=2200+Math.random()*400;bp.Q.value=1.4;gn.gain.setValueAtTime(.22*v,t);gn.gain.exponentialRampToValueAtTime(.0001,t+.035);s.connect(bp).connect(gn).connect(this.sfx);s.start(t);s.stop(t+.05);
-    const o=c.createOscillator(),og=c.createGain();o.type='sine';o.frequency.setValueAtTime(820,t);o.frequency.exponentialRampToValueAtTime(520,t+.05);og.gain.setValueAtTime(.09*v,t);og.gain.exponentialRampToValueAtTime(.0001,t+.07);o.connect(og).connect(this.sfx);o.start(t);o.stop(t+.08)},
-  match(){if(!this.sfxOn||!this.init())return;this.tick(.8);const t=this.AC.currentTime+.03,i=6+Math.floor(Math.random()*3);this.play(t,this.MEL[i]+12,.32,this.sfx,{dur:2,bright:.7});this.play(t+.09,this.MEL[i+2]+12,.26,this.sfx,{dur:2.2,bright:.7})},
+  // Tile-on-tile clack: a short noise transient plus a few inharmonic modes, as ivory or bone rings when struck
+  clack(t,v=1,pitch=1,pan=0){const c=this.AC,out=c.createStereoPanner();out.pan.value=pan;out.connect(this.sfx);
+    const s=c.createBufferSource(),hp=c.createBiquadFilter(),ng=c.createGain();s.buffer=this.noise;s.playbackRate.value=.8+Math.random()*.5;
+    hp.type='bandpass';hp.frequency.value=(3000+Math.random()*1800)*pitch;hp.Q.value=.9;ng.gain.setValueAtTime(.26*v,t);ng.gain.exponentialRampToValueAtTime(.0001,t+.012+Math.random()*.006);
+    s.connect(hp).connect(ng).connect(out);s.start(t,Math.random()*.1);s.stop(t+.03);
+    [[1,.11,.045],[1.63,.07,.03],[2.71,.04,.02]].forEach(([r,a,d])=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=2250*pitch*r*(.97+Math.random()*.06);
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a*v,t+.0015);g.gain.exponentialRampToValueAtTime(.0001,t+d*(.8+Math.random()*.4));o.connect(g).connect(out);o.start(t);o.stop(t+d*1.3+.01)})},
+  // Wooden knock: the pair set down on the table, a low body thump under a bright contact
+  knock(t,v=1){const c=this.AC,o=c.createOscillator(),g=c.createGain(),o2=c.createOscillator(),g2=c.createGain(),f=170+Math.random()*25;
+    o.frequency.setValueAtTime(f*1.25,t);o.frequency.exponentialRampToValueAtTime(f,t+.03);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.34*v,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+.16);
+    o2.frequency.value=f*2.43;g2.gain.setValueAtTime(0,t);g2.gain.linearRampToValueAtTime(.12*v,t+.002);g2.gain.exponentialRampToValueAtTime(.0001,t+.07);
+    const s=c.createBufferSource(),lp=c.createBiquadFilter(),ng=c.createGain();s.buffer=this.noise;lp.type='lowpass';lp.frequency.value=1100;ng.gain.setValueAtTime(.3*v,t);ng.gain.exponentialRampToValueAtTime(.0001,t+.04);
+    o.connect(g).connect(this.sfx);o2.connect(g2).connect(this.sfx);s.connect(lp).connect(ng).connect(this.sfx);o.start(t);o.stop(t+.18);o2.start(t);o2.stop(t+.09);s.start(t);s.stop(t+.05)},
+  tick(v=1){if(!this.sfxOn||!this.init())return;this.clack(this.AC.currentTime+.005,v,.9+Math.random()*.2,(Math.random()-.5)*.3)},
+  match(){if(!this.sfxOn||!this.init())return;const t=this.AC.currentTime+.01,i=6+Math.floor(Math.random()*3);
+    this.clack(t,1,1+Math.random()*.08,-.1);this.clack(t+.028+Math.random()*.01,.8,.92+Math.random()*.08,.1);this.knock(t+.07,.9);
+    this.play(t+.12,this.MEL[i]+12,.16,this.sfx,{dur:2,bright:.7});this.play(t+.21,this.MEL[i+2]+12,.13,this.sfx,{dur:2.2,bright:.7})},
   deny(){if(!this.sfxOn||!this.init())return;const c=this.AC,t=c.currentTime,o=c.createOscillator(),gn=c.createGain();o.type='sine';o.frequency.setValueAtTime(190,t);o.frequency.exponentialRampToValueAtTime(130,t+.1);gn.gain.setValueAtTime(.12,t);gn.gain.exponentialRampToValueAtTime(.0001,t+.14);o.connect(gn).connect(this.sfx);o.start(t);o.stop(t+.16)},
   chime(){if(!this.sfxOn||!this.init())return;const t=this.AC.currentTime;this.bell(t,31,.05,this.sfx);this.bell(t+.14,36,.04,this.sfx)},
-  shuffle(){if(!this.sfxOn||!this.init())return;for(let k=0;k<9;k++)setTimeout(()=>this.tick(.5+Math.random()*.4),k*45+Math.random()*25)},
+  // Shuffle: tiles slide on the cloth and clatter against each other, denser in the middle
+  shuffle(){if(!this.sfxOn||!this.init())return;const c=this.AC,t=c.currentTime+.01,D=.85;
+    for(let k=0;k<34;k++){const u=Math.random(),x=(u+Math.random())/2*D;this.clack(t+x,.35+Math.random()*.55*Math.sin(Math.PI*x/D),.8+Math.random()*.45,(Math.random()-.5)*.8)}
+    const s=c.createBufferSource(),lp=c.createBiquadFilter(),g=c.createGain();s.buffer=this.noise;s.loop=true;s.playbackRate.value=.6;lp.type='bandpass';lp.frequency.value=700;lp.Q.value=.7;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+.25);g.gain.linearRampToValueAtTime(.06,t+.6);g.gain.linearRampToValueAtTime(0,t+D+.1);s.connect(lp).connect(g).connect(this.sfx);s.start(t);s.stop(t+D+.15)},
   win(){if(!this.sfxOn||!this.init())return;const t=this.AC.currentTime;[3,4,5,6,7,8,9,10].forEach((n,k)=>this.play(t+k*.13,this.MEL[n],.36,this.sfx,{dur:3,bright:.65,slide:k===7?2:0}))}
 };
 
