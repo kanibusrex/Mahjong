@@ -485,7 +485,7 @@ var(--R) 0,var(--R) 100%,0 var(--R),100% var(--R),0 0,100% 0,0 100%,100% 100%}
 /* matched pairs are laid in a neat row along the bottom of the cloth, each pair stacked, the row tightening as it grows */
 #tray{--trk:.6;position:relative;height:calc(67px*var(--trk) + 8px);margin-top:12px;pointer-events:none}
 #trayIn{position:absolute;left:0;top:0;width:calc(100%/var(--trk));transform-origin:0 0;transform:scale(var(--trk))}
-#trayIn .t{--lz:0;cursor:default;transition:left .35s cubic-bezier(.3,.7,.3,1)}
+#trayIn .t{--lz:0;--dk:0;cursor:default;transition:left .35s cubic-bezier(.3,.7,.3,1)}
 #trayIn .t.wait{visibility:hidden}
 #trayIn .t+.t{}
 #board{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
@@ -496,11 +496,13 @@ var(--R) 0,var(--R) 100%,0 var(--R),100% var(--R),0 0,100% 0,0 100%,100% 100%}
 /* A gently domed face: lit rim at the top left, soft falloff toward the bottom right */
 --dome:inset 2px 2px 3px rgba(255,255,255,.32),inset -2.5px -3px 6px rgba(60,40,10,.1);
 /* the lamp's shadow: a tile higher in the stack throws a longer, softer shadow across the tiles below it */
---shade:calc(5.6px + var(--lz,0)*.9px) calc(6.4px + var(--lz,0)*1.1px) calc(1.5px + var(--lz,0)*.7px) rgba(0,0,0,calc(.34 - var(--lz,0)*.025)),calc(8px + var(--lz,0)*2px) calc(11px + var(--lz,0)*2.8px) calc(8px + var(--lz,0)*3px) rgba(0,0,0,.2),calc(13px + var(--lz,0)*3px) calc(20px + var(--lz,0)*4.5px) calc(24px + var(--lz,0)*6px) rgba(0,0,0,calc(.16 - var(--lz,0)*.012));
+--shade:calc(5.6px + var(--lz,0)*.9px) calc(6.4px + var(--lz,0)*1.1px) calc(1.5px + var(--lz,0)*.7px) rgba(0,0,0,calc(.34 + var(--lz,0)*.035)),calc(8px + var(--lz,0)*2px) calc(11px + var(--lz,0)*2.8px) calc(8px + var(--lz,0)*3px) rgba(0,0,0,.2),calc(13px + var(--lz,0)*3px) calc(20px + var(--lz,0)*4.5px) calc(24px + var(--lz,0)*6px) rgba(0,0,0,calc(.16 - var(--lz,0)*.012));
 box-shadow:var(--bevel),var(--dome),var(--edges),var(--shade),var(--glow);
 transition:transform .12s ease,filter .18s,box-shadow .12s;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .t::before,.t::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none}
-.t::before{background:var(--gloss)}
+.t::before{background:linear-gradient(rgba(28,16,4,min(var(--dk,0)*.055,.18)),rgba(28,16,4,min(var(--dk,0)*.055,.18))),var(--gloss)}
+/* tiles lower in the stack sit further from the lamp, so they are a shade dimmer: stacked tiles read as stacked, not side by side */
+.t svg{filter:brightness(calc(1 - min(var(--dk,0)*.055,.18)))}
 .t::after{transition:background .12s,box-shadow .12s}
 .t svg{position:relative;display:block;width:100%;height:100%;pointer-events:none;overflow:visible}
 .t.sel{transform:translate(-2px,-5px) scale(1.04);box-shadow:var(--bevel),var(--dome),var(--edges),8px 10px 4px rgba(0,0,0,.3),12px 18px 16px rgba(0,0,0,.24),18px 30px 34px rgba(0,0,0,.2),var(--glow);z-index:99999!important}
@@ -1057,7 +1059,7 @@ const SND={AC:null,musicOn:false,sfxOn:true,vol:.6,timer:null,bufs:{},pos:0,next
 };
 
 let S,top,lft,rgt,faces,alive,els,sel=null,hist=[],mode='daily',layout,start=0,elapsed=0,timerOn=false,hints=0,shuffles=0,done=false,seedTxt='',orig=[],paused=false,wasRunning=false,lastSave=0;
-const UX=24,UY=32,LO=5;
+const UX=24,UY=32,LO=8;
 
 function rel(){top=[];lft=[];rgt=[];S.forEach((a,i)=>{top[i]=[];lft[i]=[];rgt[i]=[];S.forEach((o,j)=>{if(i===j)return;
   if(o.l>a.l&&Math.abs(o.x-a.x)<2&&Math.abs(o.y-a.y)<2)top[i].push(j);
@@ -1101,7 +1103,7 @@ function newGame(fresh){
 function build(){
   const bd=$('board');const maxL=Math.max(...S.map(s=>s.l)),maxX=Math.max(...S.map(s=>s.x)),maxY=Math.max(...S.map(s=>s.y));
   bd.style.width=((maxX+2)*UX+maxL*LO+10)+'px';bd.style.height=((maxY+2)*UY+maxL*LO+12)+'px';
-  bd.innerHTML=S.map((s,i)=>`<div class="t${alive[i]?'':' off'}" data-i="${i}" role="button" aria-label="${NAME(faces[i])}" style="--lz:${s.l};left:${s.x*UX+(maxL-s.l)*LO}px;top:${s.y*UY+(maxL-s.l)*LO}px;z-index:${s.l*10000+s.y*100+s.x}" data-z="${s.l*10000+s.y*100+s.x}">${FACE[faces[i]]}</div>`).join('');
+  bd.innerHTML=S.map((s,i)=>`<div class="t${alive[i]?'':' off'}" data-i="${i}" role="button" aria-label="${NAME(faces[i])}" style="--lz:${s.l};--dk:${maxL-s.l};left:${s.x*UX+(maxL-s.l)*LO}px;top:${s.y*UY+(maxL-s.l)*LO}px;z-index:${s.l*10000+s.y*100+s.x}" data-z="${s.l*10000+s.y*100+s.x}">${FACE[faces[i]]}</div>`).join('');
   els=[...bd.children];fit();trayBuild();if(dealAnim){dealAnim=false;dealIn()}}
 
 // ---- The discard tray ----
