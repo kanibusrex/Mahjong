@@ -1607,71 +1607,179 @@ document.addEventListener('keydown',e=>{if($('rec').classList.contains('on')){if
   if(e.key==='h')hint();else if(e.key==='u'||(e.key==='z'&&(e.ctrlKey||e.metaKey)))undo();else if(e.key==='Escape')$('win').classList.remove('on')});
 const ro=new ResizeObserver(()=>fit());ro.observe($('stage'));addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);
 
-// ---- Ambience: rain, a tea house or a garden, all generated live (no recordings). Steady beds of shaped noise,
-// with small events scheduled a moment ahead: drops and drips, voices, cups and kettle, birds, wind gusts and a stream ----
-const AMB={kind:'off',lv:.5,bus:null,nodes:[],timer:null,nx:{},nb:{},
-  noise(c,sec,type){const k=type+sec;if(this.nb[k])return this.nb[k];const sr=c.sampleRate,n=Math.floor(sr*sec),f=Math.floor(sr*.05),b=c.createBuffer(2,n,sr);
-    for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);let b0=0,b1=0,b2=0,br=0;
-      for(let i=0;i<n;i++){const w=Math.random()*2-1;
-        if(type==='pink'){b0=.99765*b0+w*.099046;b1=.963*b1+w*.2965164;b2=.57*b2+w*1.0526913;d[i]=(b0+b1+b2+w*.1848)*.16}
-        else if(type==='brown'){br=(br+.02*w)/1.02;d[i]=br*3.2}else d[i]=w*.45}
-      for(let i=0;i<f;i++){const a=i/f;d[i]=d[i]*a+d[n-f+i]*(1-a)}}// blend the loop point so it never clicks
-    return this.nb[k]=b},
-  bed(type,sec,filters,gain,pan=0){const c=SND.AC,s=c.createBufferSource(),b=this.noise(c,sec,type);s.buffer=b;s.loop=true;s.loopEnd=(b.length-Math.floor(c.sampleRate*.05))/c.sampleRate;
-    let n=s,last=null;filters.forEach(([t,f,q])=>{const fl=c.createBiquadFilter();fl.type=t;fl.frequency.value=f;if(q)fl.Q.value=q;n.connect(fl);n=last=fl});
-    const g=c.createGain();g.gain.value=gain;n.connect(g);let o=g;if(pan){const p=c.createStereoPanner();p.pan.value=pan;g.connect(p);o=p}o.connect(this.bus);
-    s.start(c.currentTime,Math.random()*sec*.8);this.nodes.push(s);return{g,f:last}},
-  out(pan){const c=SND.AC,p=c.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,pan));p.connect(this.bus);return p},
-  env(g,t,v,a,d){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)},
-  // a short pitched blip: water drops, bubbles, bird notes
-  blip(t,f0,f1,dur,v,pan,type='sine'){const c=SND.AC,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
-    this.env(g,t,v,Math.min(.006,dur*.2),dur);o.connect(g).connect(this.out(pan));o.start(t);o.stop(t+dur+.05)},
-  // a short burst of filtered noise: raindrops, rustles
-  burst(t,f,q,dur,v,pan){const c=SND.AC,s=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain();s.buffer=this.noise(c,2,'white');b.type='bandpass';b.frequency.value=f;b.Q.value=q;
-    this.env(g,t,v,.002,dur);s.connect(b).connect(g).connect(this.out(pan));s.start(t,Math.random()*1.5,dur+.05)},
-  // porcelain: a few inharmonic modes ringing down quickly
-  clink(t,base,v,pan){[[1,1],[1.63,.6],[2.32,.45],[3.1,.25]].forEach(([m,a])=>this.blip(t,base*m,base*m*.997,.18+.3*a,v*a,pan))},
-  // a swell of filtered noise whose centre glides: tea being poured, a gust, thunder
-  swell(t,type,f0,f1,q,dur,v,pan,shape=.35){const c=SND.AC,s=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain();s.buffer=this.noise(c,6,type);s.loop=true;b.type='bandpass';b.Q.value=q;
-    b.frequency.setValueAtTime(f0,t);b.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+dur*shape);g.gain.linearRampToValueAtTime(0,t+dur);
-    s.connect(b).connect(g).connect(this.out(pan));s.start(t,Math.random()*4);s.stop(t+dur+.1)},
-  // one syllable of distant speech: a buzz shaped by two vowel formants, muffled by the room
-  syl(t,f0,dur,v,pan){const c=SND.AC,o=c.createOscillator(),g=c.createGain(),lp=c.createBiquadFilter(),F=[[280+Math.random()*520,6],[850+Math.random()*1300,8]];
-    o.type='sawtooth';o.frequency.setValueAtTime(f0,t);o.frequency.linearRampToValueAtTime(f0*(.9+Math.random()*.2),t+dur);lp.type='lowpass';lp.frequency.value=1500;
-    const p=this.out(pan);F.forEach(([f,q],k)=>{const b=c.createBiquadFilter();b.type='bandpass';b.frequency.value=f;b.Q.value=q;const bg=c.createGain();bg.gain.value=k?.5:1;o.connect(b).connect(bg).connect(lp)});
-    lp.connect(g).connect(p);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+dur*.25);g.gain.linearRampToValueAtTime(v*.7,t+dur*.7);g.gain.linearRampToValueAtTime(0,t+dur);o.start(t);o.stop(t+dur+.05)},
-  bird(t,pan){const r=Math.random,v=.09+r()*.08,k=Math.floor(r()*3);let x=t;
-    if(k===0){const n=3+Math.floor(r()*5),f=3000+r()*2000;for(let i=0;i<n;i++){const d=.05+r()*.07,ff=f*(.9+r()*.25);this.blip(x,ff,ff*(r()<.5?.7:1.3),d,v,pan);x+=d+.03+r()*.07}}
-    else if(k===1){const n=8+Math.floor(r()*9),a=3600+r()*1200,b=a*(1.12+r()*.1);for(let i=0;i<n;i++){this.blip(x,i%2?a:b,(i%2?a:b)*.92,.035,v*.8,pan);x+=.045}}
-    else{const n=2+Math.floor(r()*2);let f=1500+r()*900;for(let i=0;i<n;i++){const d=.22+r()*.2;this.blip(x,f,f*(r()<.5?1.18:.86),d,v*.9,pan,'triangle');x+=d+.08;f*=r()<.5?1.12:.9}}},
-  // what each place sounds like, and when its next little event happens
+// ---- Background sounds ----
+// No recordings: each sound is drawn sample by sample from how it really happens. Rain is thousands of tiny impacts, drops
+// ringing on leaves and bubbles in puddles (a drop's trapped bubble rises in pitch as it rings); running water and a simmering
+// kettle are masses of such bubbles; birdsong is smooth, fast pitch sweeps in each species' own pattern, sung in bouts;
+// distant voices are a breathy glottal pulse through moving vowel resonances; porcelain rings in its own uneven overtones.
+const DSP={
+  noise(n,kind='white'){const d=new Float32Array(n);let b0=0,b1=0,b2=0,br=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;
+    d[i]=kind==='pink'?(b0=.99765*b0+w*.099046,b1=.963*b1+w*.2965164,b2=.57*b2+w*1.0526913,(b0+b1+b2+w*.1848)*.2):kind==='brown'?(br=(br+.02*w)/1.02)*3.5:w}return d},
+  // a standard two-pole filter run over a whole array: lp, hp or bp
+  bq(x,t,f,q,sr){const w=2*Math.PI*Math.min(f,sr*.45)/sr,c=Math.cos(w),a=Math.sin(w)/(2*q),a0=1+a;let b0,b1,b2;
+    if(t==='lp'){b0=(1-c)/2;b1=1-c;b2=b0}else if(t==='hp'){b0=(1+c)/2;b1=-(1+c);b2=b0}else{b0=a;b1=0;b2=-a}
+    b0/=a0;b1/=a0;b2/=a0;const A1=-2*c/a0,A2=(1-a)/a0;let x1=0,x2=0,y1=0,y2=0;
+    for(let i=0;i<x.length;i++){const v=x[i],y=b0*v+b1*x1+b2*x2-A1*y1-A2*y2;x2=x1;x1=v;y2=y1;y1=y;x[i]=y}return x},
+  rms(x){let s=0,n=0;for(let i=0;i<x.length;i+=3,n++)s+=x[i]*x[i];return Math.sqrt(s/n)||1},
+  scale(x,k){for(let i=0;i<x.length;i++)x[i]*=k;return x},
+  add(X,x,k=1){for(let i=0;i<X.length;i++)X[i]+=x[i]*k},
+  // place a mono grain into a stereo pair at sample i0, at pan -1..1 (equal power)
+  put(L,R,g,i0,a,pan){const gl=Math.cos((pan+1)*Math.PI/4)*a,gr=Math.sin((pan+1)*Math.PI/4)*a,n=Math.min(g.length,L.length-i0);for(let k=0;k<n;k++){L[i0+k]+=g[k]*gl;R[i0+k]+=g[k]*gr}},
+  // the tiniest impact: a speck of noise dying away within a millisecond or two
+  tick(sr,dec){const n=Math.ceil(dec*sr*5),g=new Float32Array(n),k=Math.exp(-1/(dec*sr));let e=1;for(let i=0;i<n;i++,e*=k)g[i]=(Math.random()*2-1)*e;return g},
+  // something struck that rings: a drop on a leaf, a cup, a floorboard, bamboo. modes: [ratio, level, decay seconds]
+  ring(sr,f,modes,click=.3){const n=Math.ceil(Math.max(...modes.map(m=>m[2]))*sr*5),g=new Float32Array(n);
+    modes.forEach(([m,a,d])=>{const w=2*Math.PI*f*m/sr;if(w>=Math.PI*.9)return;const k=Math.exp(-1/(d*sr)),ph=Math.random()*6.283;let e=a;for(let i=0;i<n;i++,e*=k)g[i]+=Math.sin(ph+w*i)*e});
+    const cn=Math.ceil(sr*.0015);for(let i=0;i<cn;i++)g[i]+=(Math.random()*2-1)*click*(1-i/cn);
+    const an=Math.ceil(sr*.0006);for(let i=0;i<an;i++)g[i]*=i/an;return g},
+  // a bubble: trapped air ringing, its pitch rising as it shrinks and closes
+  bub(sr,f,dur,rise){const n=Math.ceil(dur*sr),g=new Float32Array(n),k=Math.log(rise)/n,a=Math.ceil(sr*.001);let ph=0;
+    for(let i=0;i<n;i++){ph+=2*Math.PI*f*Math.exp(k*i)/sr;g[i]=Math.sin(ph)*Math.exp(-4.5*i/n)*Math.min(1,i/a)}return g},
+  // a smooth sweeping tone, one syllable of birdsong: fq(u) is the pitch across it (u from 0 to 1), h the overtone levels
+  tone(sr,dur,fq,h=[1],att=.25,vib=0,vf=0){const n=Math.ceil(dur*sr),g=new Float32Array(n);let ph=0;
+    for(let i=0;i<n;i++){const u=i/n,f=fq(u)*(1+vib*Math.sin(2*Math.PI*vf*i/sr));ph+=2*Math.PI*f/sr;let s=0;for(let j=0;j<h.length;j++)if(f*(j+1)<sr*.45)s+=h[j]*Math.sin(ph*(j+1));
+      g[i]=s*Math.pow(Math.sin(Math.PI*(u<att?u/att*.5:.5+(u-att)/(1-att)*.5)),.8)}return g},
+  // lay grains out in time: list of [start seconds, grain, level]
+  phrase(sr,list){const end=Math.max(...list.map(([o,g])=>o+g.length/sr)),out=new Float32Array(Math.ceil(end*sr)+2);
+    list.forEach(([o,g,a])=>{const i0=Math.floor(o*sr);for(let k=0;k<g.length;k++)out[i0+k]+=g[k]*a});return out},
+  // make a seamless loop: the tail is cross-faded into the head
+  loop(x,xf){const n=x.length-xf,y=x.slice(0,n);for(let i=0;i<xf;i++){const a=i/xf*Math.PI/2;y[i]=x[i]*Math.sin(a)+x[n+i]*Math.cos(a)}return y},
+  // one person talking across the room: phrases of syllables with falling intonation, pauses to listen
+  talker(L,R,sr,o){const N=L.length,V=[[730,1090],[270,2290],[530,1840],[570,840],[300,870],[660,1720],[490,1350],[440,1020],[400,1900],[600,1200]],
+      P=new Float32Array(N),A=new Float32Array(N),F1=new Float32Array(N),F2=new Float32Array(N),fr=new Float32Array(N),r=Math.random;
+    let i=Math.floor(r()*sr*4),f1=500,f2=1500;
+    while(i<N){const ns=3+Math.floor(r()*12),lift=1+r()*.15;
+      for(let s=0;s<ns&&i<N;s++){const u=s/ns,p0=o.f0*lift*(1.1-.24*u)*(1+(r()-.5)*.12),dur=.1+r()*.16,v=V[Math.floor(r()*V.length)],t1=v[0]*o.fs,t2=v[1]*o.fs,ac=(.6+r()*.4)*(1-.35*u),cr=r();
+        if(cr<.3){const cn=Math.floor(sr*(.03+r()*.05));for(let k=0;k<cn&&i<N;k++,i++)fr[i]=.06*Math.sin(Math.PI*k/cn)}else if(cr<.55)i+=Math.floor(sr*(.02+r()*.03));
+        const n=Math.floor(dur*sr),bend=(r()-.5)*.1;
+        for(let k=0;k<n&&i<N;k++,i++){const q=Math.min(1,k/(n*.45));F1[i]=f1+(t1-f1)*q;F2[i]=f2+(t2-f2)*q;P[i]=p0*(1+bend*k/n);A[i]=ac*Math.min(1,k/(sr*.03),(n-k)/(sr*.045))}
+        f1=t1;f2=t2}
+      i+=Math.floor(sr*(r()<.3?2+r()*5:.25+r()*.9))}
+    // the voice: a glottal pulse (slow open, quick close), its slope as the mouth radiates it, a little breath, then three vocal-tract resonances
+    const out=new Float32Array(N),res=[[0,0],[0,0],[0,0]],C=[[0,0,0],[0,0,0],[0,0,0]];let ph=0,prev=0,cf1=500,cf2=1500;
+    for(let i=0;i<N;i++){let x=0;
+      if(A[i]>0){ph+=P[i]*(1+(r()-.5)*.03)/sr;if(ph>=1)ph-=1;const g=ph<.4?.5*(1-Math.cos(Math.PI*ph/.4)):ph<.56?Math.cos(Math.PI*(ph-.4)/.32):0;x=(g-prev)*A[i]*6+(r()*2-1)*A[i]*g*.04;prev=g;cf1=F1[i];cf2=F2[i]}else prev=0;
+      x+=fr[i]*(r()*2-1);
+      if(!(i&15))[[cf1,90],[cf2,120],[2600*o.fs,170]].forEach(([f,bw],j)=>{const rr=Math.exp(-Math.PI*bw/sr);C[j][0]=2*rr*Math.cos(2*Math.PI*f/sr);C[j][1]=-rr*rr;C[j][2]=1-rr});
+      let y=0;for(let j=0;j<3;j++){const z=res[j],v=C[j][2]*x+C[j][0]*z[0]+C[j][1]*z[1];z[1]=z[0];z[0]=v;y+=v*(j?j===1?.55:.2:1)}out[i]=y}
+    this.bq(out,'lp',o.lp,.7,sr);this.bq(out,'hp',140,.7,sr);this.put(L,R,out,0,o.a,o.pan)},
+  // water poured into a cup: a stream of noise and bubbles, the air above the water ringing higher as the cup fills
+  pour(sr,d){const N=Math.ceil(d*sr),g=new Float32Array(N),r=Math.random;let y1=0,y2=0,fl=0,ft=1;
+    for(let i=0;i<N;i++){const u=i/N;if(!(i%Math.floor(sr/30)))ft=.4+r()*1.2;fl+=(ft-fl)*.004;
+      const f=480*Math.pow(3.2,u),rr=Math.exp(-Math.PI*f/7/sr),w=(r()*2-1)*fl,v=(1-rr)*w+2*rr*Math.cos(2*Math.PI*f/sr)*y1-rr*rr*y2;y2=y1;y1=v;g[i]=v*2.2+w*.05}
+    this.bq(g,'hp',300,.7,sr);
+    for(let k=0;k<70*d;k++){const u=r(),b=this.bub(sr,(600+r()*900)*(1+1.4*u),.008+r()*.02,1.3+r()*.5),i0=Math.floor(u*N);for(let j=0;j<b.length&&i0+j<N;j++)g[i0+j]+=b[j]*.12*r()}
+    const a=sr*.08,z=sr*.3;for(let i=0;i<N;i++)g[i]*=Math.min(1,i/a,(N-i)/z);const pk=g.reduce((m,v)=>Math.max(m,Math.abs(v)),0)||1;return this.scale(g,1/pk)},
+  thunder(sr){const d=6+Math.random()*6,N=Math.ceil(d*sr),g=this.noise(N,'brown'),e=new Float32Array(N),near=Math.random()<.3,r=Math.random;
+    // a roll is many echoes of the strike arriving from along the whole bolt: overlapping swells, dying away
+    for(let k=0,n=14+Math.floor(r()*22);k<n;k++){const c=Math.pow(r(),1.5)*d*.8,w=.12+r()*.8,a=Math.exp(-c/d*2.4)*(.3+r()*.7),i0=Math.max(0,Math.floor((c-3*w)*sr)),i1=Math.min(N,Math.floor((c+3*w)*sr));
+      for(let i=i0;i<i1;i++){const x=(i/sr-c)/w;e[i]+=a*Math.exp(-x*x)}}
+    for(let i=0;i<N;i++)g[i]*=e[i];this.bq(g,'lp',near?700:240,.7,sr);this.bq(g,'hp',28,.7,sr);
+    if(near){const cr=this.noise(Math.floor(sr*.6));this.bq(cr,'bp',1500,.6,sr);for(let i=0;i<cr.length;i++)g[i]+=cr[i]*Math.exp(-i/(sr*.09))*.5}
+    const pk=g.reduce((m,v)=>Math.max(m,Math.abs(v)),0)||1;return this.scale(g,1/pk)}};
+const idle=()=>new Promise(r=>setTimeout(r,0));
+const BIRDS=[
+  // a blackbird-like singer: low fluted phrases, each note a slur, often ending in a thin high twitter
+  {n:'flute',pan:-.55,a:.07,wet:.3,lp:6500,iv:[3,8],song(sr){const r=Math.random,L=[];let x=0;
+    for(let k=0,n=3+Math.floor(r()*4);k<n;k++){const a=1500+r()*1100,b=a*(.75+r()*.6),d=.1+r()*.22,s=r(),c=3+r()*3;
+      L.push([x,DSP.tone(sr,d,s<.4?u=>a+(b-a)*u:s<.75?u=>a+(b-a)*u+a*.22*Math.sin(Math.PI*u):u=>a*(1+.05*Math.sin(2*Math.PI*u*c)),[1,.12,.03],.22),.7+r()*.3]);x+=d+.03+r()*.08}
+    if(r()<.7)for(let k=0,m=3+Math.floor(r()*5);k<m;k++){const a=4200+r()*2500,d=.025+r()*.03;L.push([x,DSP.tone(sr,d,u=>a*(1-.3*u),[1,.05],.3),.3]);x+=d+.015}
+    return DSP.phrase(sr,L)}},
+  // a tit's see-saw "tea-cher, tea-cher": the same two notes repeated, as a real bird keeps to its own song
+  {n:'tit',pan:.6,a:.05,wet:.18,lp:9000,iv:[4,11],song(sr){const r=Math.random,A=this.A||(this.A=5000+r()*900),B=A*.7,L=[];let x=0;
+    const ga=DSP.tone(sr,.085,u=>A*(1+.03*(1-u)),[1,.06],.15),gb=DSP.tone(sr,.075,u=>B*(1.05-.12*u),[1,.06],.15);
+    for(let k=0,n=3+Math.floor(r()*5);k<n;k++){L.push([x,ga,1],[x+.12,gb,.85]);x+=.29+r()*.02}return DSP.phrase(sr,L)}},
+  // a wren-like trill: a fast run of identical down-sweeps that swells and fades
+  {n:'trill',pan:.15,a:.04,wet:.35,lp:7500,iv:[6,15],song(sr){const r=Math.random,n=14+Math.floor(r()*16),f=5600+r()*1400,L=[],g=DSP.tone(sr,.03,u=>f*(1.15-.45*u),[1,.08],.2);
+    L.push([0,DSP.tone(sr,.12,u=>f*.9,[1],.3),.4]);for(let k=0;k<n;k++)L.push([.2+k*.058,g,.5+.5*Math.sin(Math.PI*(k+1)/(n+1))]);return DSP.phrase(sr,L)}},
+  // a sparrow's chirps: short, rich and uneven
+  {n:'chirp',pan:-.15,a:.045,wet:.2,lp:8000,iv:[2,6],song(sr){const r=Math.random,L=[];let x=0;
+    for(let k=0,n=2+Math.floor(r()*6);k<n;k++){const lo=2800+r()*500,hi=lo*(1.35+r()*.25),d=.055+r()*.035;L.push([x,DSP.tone(sr,d,u=>lo+(hi-lo)*Math.sin(Math.PI*(.1+.8*u)),[1,.35,.12],.3),.6+r()*.4]);x+=d+.07+r()*.25}
+    return DSP.phrase(sr,L)}},
+  // a dove far off: soft hollow coos, "coo-COOO-coo", repeated a few times
+  {n:'dove',pan:-.7,a:.045,wet:.45,lp:2600,iv:[40,100],bout:1,song(sr){const r=Math.random,f=500+r()*60,L=[];let x=0;
+    for(let p=0,n=3+Math.floor(r()*3);p<n;p++){let y=x;[[.3,f,f*1.04,.8],[.7,f*1.08,f*.97,1],[.38,f*.96,f*.9,.75]].forEach(([d,a,b,v],k)=>{L.push([y,DSP.tone(sr,d,u=>a+(b-a)*u,[1,.08,.03],.18),v]);y+=d+(k?.22:.12)});x+=2.1+r()*.3}
+    return DSP.phrase(sr,L)}}];
+  // birds sing in bouts: a while of song from one spot, then a rest
+const AMB_sing=b=>(A,t,sr)=>{const s=A.bouts[b.n]||(A.bouts[b.n]={on:Math.random()<.65,until:t+15+Math.random()*50});
+    if(t>s.until){s.on=!s.on;s.until=t+(s.on?30+Math.random()*90:15+Math.random()*60)}if(!s.on&&!b.bout)return;A.play(t,b.song(sr),b.a,b.pan+(Math.random()-.5)*.1,b.wet,b.lp)};
+const AMB={kind:'off',lv:.5,bus:null,cv:null,nodes:[],g:{},timer:null,nx:{},cache:{},tok:0,bouts:{},
+  // a small room (or the open air) for the sounds to sit in
+  room(c,rt,pre,sparse){const sr=c.sampleRate,n=Math.ceil(sr*(rt+pre)),b=c.createBuffer(2,n,sr);
+    for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=Math.floor(pre*sr);i<n;i++)d[i]=(Math.random()*2-1)*Math.exp(-6.9*(i/sr-pre)/rt)*(sparse&&Math.random()>.12?.15:1);DSP.bq(d,'lp',3800,.7,sr)}
+    const cv=c.createConvolver();cv.buffer=b;return cv},
+  play(t,g,a,pan,wet,lp){const c=SND.AC,b=c.createBuffer(1,g.length,c.sampleRate);b.copyToChannel(g,0);const s=c.createBufferSource();s.buffer=b;let n=s;
+    if(lp){const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;n.connect(f);n=f}
+    const gn=c.createGain();gn.gain.value=a;const p=c.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,pan));n.connect(gn).connect(p);p.connect(this.bus);
+    if(wet){const w=c.createGain();w.gain.value=wet;p.connect(w).connect(this.cv)}s.start(t)},
+  drift(n,lo,hi,tc){const g=this.g[n];if(g)g.gain.setTargetAtTime(lo+Math.random()*(hi-lo),SND.AC.currentTime,tc)},
+  // porcelain rings in uneven overtones, each split into a slightly detuned pair that beats as it fades, as real cups do
+  cup(sr,f,d){return DSP.ring(sr,f,[[1,.6,d],[1.004,.4,d],[1.52,.35,d*.7],[1.527,.25,d*.7],[2.31,.45,d*.5],[3.4,.3,d*.35],[4.6,.15,d*.25]],.5)},
   K:{
-    rain:{beds(A){A.bed('pink',6,[['lowpass',2400],['highpass',260]],.32);A.bed('white',5,[['bandpass',6500,.6]],.03);A.bed('brown',7,[['lowpass',380]],.2)},
-      ev:{patter:[.03,.09,(A,t)=>A.burst(t,1800+Math.random()*4500,5,.012,.03+Math.random()*.06,Math.random()*1.8-.9)],
-        drip:[.5,2.2,(A,t)=>{const f=1100+Math.random()*900;A.blip(t,f,f*.5,.05,.11+Math.random()*.07,Math.random()*1.4-.7)}],
-        thunder:[80,200,(A,t)=>A.swell(t,'brown',60,140,.7,5+Math.random()*4,.9,Math.random()-.5,.25)]}},
-    tea:{beds(A){A.bed('brown',6,[['lowpass',520]],.32);A.bed('white',5,[['bandpass',3200,1.2]],.012,-.45)},
-      ev:{talk:[.6,2.6,(A,t)=>{const f0=95+Math.random()*130,pan=Math.random()*1.6-.8,n=3+Math.floor(Math.random()*9);let x=t;
-          for(let i=0;i<n;i++){const d=.1+Math.random()*.16;A.syl(x,f0*(.92+Math.random()*.16),d,.04+Math.random()*.025,pan);x+=d+Math.random()*.06}}],
-        bubble:[.08,.4,(A,t)=>{const f=170+Math.random()*260;A.blip(t,f,f*1.5,.03,.03+Math.random()*.03,-.45)}],
-        cup:[4,13,(A,t)=>{const f=2100+Math.random()*700,p=Math.random()*1.4-.7;A.clink(t,f,.05,p);if(Math.random()<.45)A.clink(t+.1+Math.random()*.1,f*.8,.04,p)}],
-        pour:[28,70,(A,t)=>A.swell(t,'white',520,1500,3,2.4+Math.random(),.06,Math.random()*.8-.4,.15)]}},
-    garden:{beds(A){A.wind=A.bed('pink',8,[['lowpass',650]],.16);A.rust=A.bed('white',6,[['bandpass',3600,.8]],.012);
-        A.bed('pink',5,[['bandpass',950,.7]],.08,.5);A.bed('white',5,[['bandpass',2600,1]],.01,.5)},
-      ev:{gust:[3,8,(A,t)=>{const d=2+Math.random()*2;A.wind.g.gain.linearRampToValueAtTime(.08+Math.random()*.22,t+d);A.rust.g.gain.linearRampToValueAtTime(.004+Math.random()*.035,t+d)}],
-        stream:[.05,.2,(A,t)=>{const f=500+Math.random()*1200;A.blip(t,f,f*1.6,.022,.012+Math.random()*.025,.4+Math.random()*.3)}],
-        bird:[2.5,9,(A,t)=>A.bird(t,Math.random()*1.6-.8)],
-        dove:[30,70,(A,t)=>{let x=t;const f=470+Math.random()*80;[1,1.1,.95,1].slice(0,3+Math.floor(Math.random()*2)).forEach((m,i)=>{const d=i===1?.45:.28;A.blip(x,f*m,f*m*.94,d,.03,-.6,'triangle');x+=d+.12})}]}}},
-  set(kind){if(kind===this.kind&&this.bus)return;this.kind=kind;const c=SND.init();if(!c)return;
-    if(this.bus){const old=this.bus,nodes=this.nodes,t=c.currentTime;old.gain.cancelScheduledValues(t);old.gain.setValueAtTime(old.gain.value,t);old.gain.linearRampToValueAtTime(0,t+1.2);
-      setTimeout(()=>{nodes.forEach(n=>{try{n.stop()}catch(e){}});try{old.disconnect()}catch(e){}},1500)}
-    this.bus=null;this.nodes=[];clearInterval(this.timer);if(kind==='off'||!this.K[kind])return;
-    const t=c.currentTime;this.bus=c.createGain();this.bus.gain.setValueAtTime(0,t);this.bus.gain.linearRampToValueAtTime(this.lv*.9,t+2.5);this.bus.connect(SND.master);
-    const snd=c.createGain();snd.gain.value=.35;this.bus.connect(snd).connect(SND.rev);
-    const P=this.K[kind];P.beds(this);this.nx={};Object.keys(P.ev).forEach(k=>this.nx[k]=t+.5+Math.random()*P.ev[k][1]*.5);
-    this.timer=setInterval(()=>{if(!this.bus||c.state!=='running')return;const now=c.currentTime,ahead=now+.35;
-      Object.entries(P.ev).forEach(([k,[lo,hi,fn]])=>{if(this.nx[k]<now-1)this.nx[k]=now;while(this.nx[k]<ahead){fn(this,this.nx[k]);this.nx[k]+=lo+Math.random()*(hi-lo)}})},120)},
-  setLv(v){this.lv=v;if(this.bus&&SND.AC){const t=SND.AC.currentTime;this.bus.gain.cancelScheduledValues(t);this.bus.gain.setTargetAtTime(v*.9,t,.2)}}};
+    rain:{out:1,rt:.55,pre:.01,wet:.12,async beds(A,sr){const sec=22,xf=sr*2,N=sec*sr+xf,L=new Float32Array(N),R=new Float32Array(N),r=Math.random;
+        // the wash of rain falling everywhere at once, and the low thrum under it
+        for(const X of[L,R]){const w=DSP.noise(N,'pink');DSP.bq(w,'hp',350,.7,sr);DSP.bq(w,'lp',5200,.6,sr);DSP.add(X,w,.045/DSP.rms(w))}
+        const lo=DSP.noise(N,'brown');DSP.bq(lo,'lp',170,.7,sr);DSP.add(L,lo,.03/DSP.rms(lo));DSP.add(R,lo,.027/DSP.rms(lo));await idle();
+        // countless tiny impacts close by
+        let H=new Float32Array(N),HR=new Float32Array(N);for(let k=0;k<2400*sec;k++)DSP.put(H,HR,DSP.tick(sr,.0004+r()*.0012),Math.floor(r()*N),Math.pow(r(),2.2),r()*2-1);
+        for(const X of[H,HR]){DSP.bq(X,'hp',1200,.7,sr);DSP.bq(X,'lp',9500,.7,sr)}let k=.03/DSP.rms(H);DSP.add(L,H,k);DSP.add(R,HR,k);await idle();
+        // heavier drops striking leaves and roof tiles, each ringing for a moment at its own pitch
+        H=new Float32Array(N);HR=new Float32Array(N);for(let j=0;j<45*sec;j++)DSP.put(H,HR,DSP.ring(sr,350+Math.pow(r(),1.6)*3600,[[1,1,.002+r()*.006],[2.3,.4,.002]],.6),Math.floor(r()*N),.2+Math.pow(r(),3),r()*1.8-.9);
+        k=.02/DSP.rms(H);DSP.add(L,H,k);DSP.add(R,HR,k);
+        return[{n:'bed',sr,ch:[DSP.loop(L,xf),DSP.loop(R,xf)]}]},
+      ev:{plink:[.12,.7,(A,t,sr)=>A.play(t,DSP.bub(sr,900+Math.random()*2400,.015+Math.random()*.035,1.2+Math.random()*.6),.01+Math.pow(Math.random(),2)*.035,Math.random()*1.6-.8,.2)],
+        drip:[.7,1.4,(A,t,sr)=>{const f=A.dripF||(A.dripF=1250+Math.random()*450);A.play(t,DSP.bub(sr,f*(.95+Math.random()*.1),.05,1.5),.045,-.45,.3)}],
+        swell:[4,9,A=>A.drift('bed',.7,1.2,3)],
+        thunder:[70,180,(A,t,sr)=>A.play(t,DSP.thunder(sr),.55,Math.random()*1.2-.6,.4)]}},
+    tea:{out:1.7,rt:.8,pre:.012,wet:.28,async beds(A,sr){const r=Math.random;
+        // other tables: a few people talking quietly across the room, at 16 kHz since the room muffles the highs anyway
+        const vs=16000,vsec=46,vxf=vs*3,VN=vsec*vs+vxf,VL=new Float32Array(VN),VR=new Float32Array(VN);
+        for(const o of[{f0:118,fs:1,pan:-.6,lp:1400,a:1},{f0:205,fs:1.15,pan:-.4,lp:1400,a:.85},{f0:132,fs:1,pan:.55,lp:1100,a:.7},{f0:192,fs:1.12,pan:.7,lp:1100,a:.65},{f0:108,fs:.97,pan:.1,lp:850,a:.5},{f0:222,fs:1.18,pan:-.1,lp:850,a:.45}]){DSP.talker(VL,VR,vs,o);await idle()}
+        const vk=.02/DSP.rms(VL);DSP.scale(VL,vk);DSP.scale(VR,vk);
+        // the room itself, and a kettle simmering on the brazier to the left: rumble, steam and a mass of small bubbles
+        const sec=21,xf=sr*2,N=sec*sr+xf,L=new Float32Array(N),R=new Float32Array(N);
+        const rm=DSP.noise(N,'brown');DSP.bq(rm,'lp',220,.7,sr);DSP.add(L,rm,.018/DSP.rms(rm));DSP.add(R,rm,.016/DSP.rms(rm));
+        const K=new Float32Array(N),KR=new Float32Array(N);for(let j=0;j<32*sec;j++)DSP.put(K,KR,DSP.bub(sr,170+r()*430,.02+r()*.05,1.3+r()*.5),Math.floor(r()*N),Math.pow(r(),1.5),-.55+(r()-.5)*.2);
+        const st=DSP.noise(N,'pink');DSP.bq(st,'bp',340,.8,sr);let m=1,mt=1;for(let i=0;i<N;i++){if(!(i%2000))mt=.4+r()*1.2;m+=(mt-m)*.0008;st[i]*=m}DSP.put(K,KR,st,0,.012/DSP.rms(st),-.55);
+        const hs=DSP.noise(N);DSP.bq(hs,'bp',3800,1.2,sr);DSP.put(K,KR,hs,0,.0025/DSP.rms(hs),-.5);
+        const kk=.012/DSP.rms(K);DSP.add(L,K,kk);DSP.add(R,KR,kk);
+        return[{n:'talk',sr:vs,ch:[DSP.loop(VL,vxf),DSP.loop(VR,vxf)]},{n:'room',sr,ch:[DSP.loop(L,xf),DSP.loop(R,xf)]}]},
+      ev:{clack:[5,16,(A,t,sr)=>{const f=1500+Math.random()*900,p=Math.random()*1.4-.7;A.play(t,A.cup(sr,f,.09),.08,p,.35);if(Math.random()<.5)A.play(t+.012+Math.random()*.02,A.cup(sr,f*1.02,.05),.045,p,.35)}],
+        stir:[25,60,(A,t,sr)=>{const f=2000+Math.random()*900,p=Math.random()*1.4-.7;for(let k=0,n=4+Math.floor(Math.random()*6);k<n;k++)A.play(t+k*(.17+Math.random()*.05),A.cup(sr,f*(1+(Math.random()-.5)*.03),.12+Math.random()*.08),.02+Math.random()*.02,p,.35)}],
+        pour:[35,90,(A,t,sr)=>A.play(t,DSP.pour(sr,2.5+Math.random()*2),.07,Math.random()*.8-.4,.3)],
+        steps:[30,80,(A,t,sr)=>{const n=4+Math.floor(Math.random()*6),p0=Math.random()<.5?-.8:.8;for(let k=0;k<n;k++){const u=k/(n-1);A.play(t+k*(.52+Math.random()*.06),DSP.ring(sr,95+Math.random()*40,[[1,1,.035],[2.7,.3,.02],[6.1,.08,.01]],.06),.08*Math.sin(Math.PI*(.15+.7*u)),p0*(1-2*u)*.8,.45,1800)}}],
+        talk:[6,12,A=>A.drift('talk',.6,1.25,4)]}},
+    garden:{out:1.45,rt:1.1,pre:.03,wet:.12,sparse:1,async beds(A,sr){const r=Math.random,sec=24,xf=sr*2,N=sec*sr+xf;
+        // leaves: thousands of small rustles, each a brief flutter of noise
+        let L=new Float32Array(N),R=new Float32Array(N);
+        // leaves move together in little flurries, so the rustling comes and goes rather than hissing steadily
+        const fl=new Float32Array(Math.ceil(N/512)+2);let fv=0,ft=0;for(let i=0;i<fl.length;i++){if(r()<.03)ft=Math.pow(r(),2.2);fv+=(ft-fv)*.08;fl[i]=fv}
+        for(let j=0;j<900*sec;j++){const i0=Math.floor(r()*N);if(r()>fl[i0>>9])continue;const n=Math.floor(sr*(.004+r()*.026)),g=DSP.noise(n);for(let i=0;i<n;i++)g[i]*=Math.sin(Math.PI*i/n);DSP.put(L,R,g,i0,Math.pow(r(),2),r()*2-1)}
+        for(const X of[L,R]){DSP.bq(X,'hp',1600,.7,sr);DSP.bq(X,'lp',6500,.7,sr)}let k=.011/DSP.rms(L);DSP.scale(L,k);DSP.scale(R,k);const leaves=[DSP.loop(L,xf),DSP.loop(R,xf)];await idle();
+        // the breeze itself
+        L=DSP.noise(N,'pink');R=DSP.noise(N,'pink');for(const X of[L,R]){DSP.bq(X,'lp',420,.7,sr);DSP.bq(X,'hp',40,.7,sr)}k=.03/DSP.rms(L);DSP.scale(L,k);DSP.scale(R,k);const wind=[DSP.loop(L,xf),DSP.loop(R,xf)];await idle();
+        // a small stream to the right: a mass of bubbles over a soft rush
+        const s2=17,N2=s2*sr+xf;L=new Float32Array(N2);R=new Float32Array(N2);
+        for(let j=0;j<160*s2;j++)DSP.put(L,R,DSP.bub(sr,250+Math.pow(r(),1.3)*1800,.006+r()*.025,1.2+r()*.8),Math.floor(r()*N2),Math.pow(r(),1.7),.35+r()*.5);
+        const ru=DSP.noise(N2,'pink');DSP.bq(ru,'bp',900,.5,sr);DSP.put(L,R,ru,0,.35*DSP.rms(L)/DSP.rms(ru),.6);k=.018/DSP.rms(R);DSP.scale(L,k);DSP.scale(R,k);
+        return[{n:'leaves',sr,ch:leaves},{n:'wind',sr,ch:wind},{n:'stream',sr,ch:[DSP.loop(L,xf),DSP.loop(R,xf)]}]},
+      ev:{gust:[3,8,(A,t,sr)=>{A.drift('leaves',.35,1.6,1.5);A.drift('wind',.4,1.5,2);
+          if(Math.random()<.3){const fs=[620,740,830,990,1110];for(let k=0,n=2+Math.floor(Math.random()*4);k<n;k++)A.play(t+.3+Math.random()*1.4,DSP.ring(sr,fs[Math.floor(Math.random()*5)],[[1,1,.12],[2.76,.4,.06],[5.4,.15,.03]],.4),.035,.25,.5)}}],
+        ...Object.fromEntries(BIRDS.map(b=>[b.n,[b.iv[0],b.iv[1],AMB_sing(b)]]))}}},
+  async set(kind){if(kind===this.kind&&this.bus)return;this.kind=kind;const c=SND.init();if(!c)return;const tok=++this.tok;
+    if(this.bus){const old=[this.bus],nodes=this.nodes,t=c.currentTime;old.forEach(g=>{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+1.2)});
+      setTimeout(()=>{nodes.forEach(n=>{try{n.stop()}catch(e){}});old.forEach(g=>{try{g.disconnect()}catch(e){}})},1500)}
+    this.bus=null;this.nodes=[];this.g={};clearInterval(this.timer);if(kind==='off'||!this.K[kind])return;
+    const P=this.K[kind];if(!this.cache[kind])this.cache[kind]=await P.beds(this,c.sampleRate);if(tok!==this.tok)return;
+    this.start(c,P,this.cache[kind]);
+    this.timer=setInterval(()=>{if(this.bus&&c.state==='running')this.tick(c.currentTime)},120)},
+  start(c,P,beds){const t=c.currentTime;this.bus=c.createGain();this.bus.gain.setValueAtTime(0,t);this.bus.gain.linearRampToValueAtTime(this.lv*.9*(P.out||1),t+2.5);this.bus.connect(SND.master);
+    this.cv=this.room(c,P.rt,P.pre,P.sparse);this.cv.connect(this.bus);this.P=P;
+    beds.forEach(b=>{const buf=c.createBuffer(2,b.ch[0].length,b.sr);buf.copyToChannel(b.ch[0],0);buf.copyToChannel(b.ch[1],1);const s=c.createBufferSource();s.buffer=buf;s.loop=true;
+      const g=c.createGain();s.connect(g).connect(this.bus);const w=c.createGain();w.gain.value=P.wet;g.connect(w).connect(this.cv);s.start(t,Math.random()*buf.duration);this.nodes.push(s);this.g[b.n]=g});
+    this.nx={};Object.keys(P.ev).forEach(k=>this.nx[k]=t+.5+Math.random()*P.ev[k][1]*.5)},
+  tick(now){const ahead=now+.35,sr=SND.AC.sampleRate;Object.entries(this.P.ev).forEach(([k,[lo,hi,fn]])=>{if(this.nx[k]<now-1)this.nx[k]=now;while(this.nx[k]<ahead){fn(this,this.nx[k],sr);this.nx[k]+=lo+Math.random()*(hi-lo)}})},
+  setLv(v){this.lv=v;if(this.bus&&SND.AC){const t=SND.AC.currentTime;this.bus.gain.cancelScheduledValues(t);this.bus.gain.setTargetAtTime(v*.9*((this.P&&this.P.out)||1),t,.2)}}};
 
 // ---- Atmosphere ----
 // Light follows the day: sunrise and sunset are estimated from the date (no location needed), shifting through the year
