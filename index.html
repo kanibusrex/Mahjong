@@ -219,27 +219,44 @@ main{padding:6px 2px 0}
 }
 /* Traditional controls. Action buttons are rosewood plaques with a brass inlay and a red seal character (提 hint, 悔 take back, 洗 wash the tiles, 新 new);
    round buttons are polished brass like old coins; card buttons are cinnabar lacquer with gold lettering */
-.act button{position:relative;color:#f6e7c8;text-shadow:0 1px 0 rgba(0,0,0,.55);border:1px solid #b8873a;
-background:linear-gradient(180deg,rgba(255,226,180,.14),rgba(255,226,180,0) 45%,rgba(0,0,0,.18)),var(--wood),linear-gradient(180deg,#7e3e22,#5e2c17 55%,#4a2211);background-size:100% 100%,360px 360px,100% 100%;
-box-shadow:inset 0 0 0 2px #3c1b0c,inset 0 0 0 3px rgba(232,184,74,.55),inset 0 1px 0 4px rgba(255,220,170,.06),0 3px 0 #2b1307,0 5px 12px rgba(0,0,0,.4)}
-.act button:hover{border-color:#e3b25a;box-shadow:inset 0 0 0 2px #3c1b0c,inset 0 0 0 3px rgba(243,210,124,.85),0 3px 0 #2b1307,0 0 0 3px rgba(232,184,74,.12),0 6px 14px rgba(0,0,0,.45)}
-.act button:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px #3c1b0c,inset 0 0 0 3px rgba(232,184,74,.55),inset 0 3px 8px rgba(0,0,0,.45),0 1px 0 #2b1307,0 2px 5px rgba(0,0,0,.35)}
+.act button{position:relative;color:#f4dfb2;border:1px solid #2a1208;
+/* a carved block of rosewood: polished top that rounds over at the edges, grain, a brass inlay line, and real thickness below */
+--blk:radial-gradient(ellipse 120% 90% at 30% 0%,rgba(255,230,195,.22),rgba(255,230,195,0) 55%),linear-gradient(180deg,rgba(255,226,180,.1),rgba(255,226,180,0) 40%,rgba(0,0,0,.1) 75%,rgba(0,0,0,.28)),var(--wood),linear-gradient(180deg,#8d4628,#6d3319 55%,#56270f);
+--thk:0 1px 0 #4f2410,0 2px 0 #431e0d,0 3px 0 #38180a,0 4px 0 #2b1207,0 4px 1px rgba(0,0,0,.5);
+--inl:inset 0 0 0 2px #431d0c,inset 0 0 0 3px #d9a64a,inset 1px 1px 0 3px rgba(255,236,180,.55),inset -1px -1px 0 3px rgba(90,55,10,.9),inset 0 0 0 4px rgba(0,0,0,.35);
+--rnd:inset 0 1px 0 rgba(255,225,185,.35),inset 0 -2px 3px rgba(0,0,0,.35);
+background:var(--blk);background-size:100% 100%,100% 100%,360px 360px,100% 100%;
+text-shadow:0 -1px 0 rgba(0,0,0,.65),0 1px 0 rgba(255,220,170,.18);
+box-shadow:var(--rnd),var(--inl),var(--thk),0 6px 6px rgba(0,0,0,.28),0 10px 18px rgba(0,0,0,.25);transition:transform .08s,box-shadow .08s,filter .15s}
+.act button:hover{border-color:#2a1208;filter:brightness(1.08);transform:translateY(-1px);box-shadow:var(--rnd),var(--inl),var(--thk),0 1px 0 4px rgba(232,184,74,0),0 7px 8px rgba(0,0,0,.28),0 13px 22px rgba(0,0,0,.28)}
+.act button:active{transform:translateY(3px);filter:brightness(.96);box-shadow:var(--rnd),var(--inl),0 1px 0 #431e0d,0 1px 1px rgba(0,0,0,.5),0 2px 4px rgba(0,0,0,.3)}
 .act button>svg{display:none}
-.act button::before{content:attr(data-seal);display:grid;place-items:center;width:22px;height:22px;flex:none;border-radius:4px;font:700 14px/1 'Noto Serif SC',serif;color:#fbefd8;text-shadow:none;
-background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.2),rgba(255,255,255,0) 50%),#b3322a;box-shadow:inset 0 0 0 1.5px #b3322a,inset 0 0 0 2.3px rgba(251,239,216,.8),0 1px 2px rgba(0,0,0,.5);transform:rotate(-3deg)}
-.act button.hot{color:#3a2705;text-shadow:0 1px 0 rgba(255,255,255,.35);border-color:#f3d27c;background:var(--goldgrad);box-shadow:inset 0 0 0 2px #a8761f,inset 0 0 0 3px rgba(255,244,200,.7),0 3px 0 #7a5518,0 0 0 3px rgba(232,184,74,.25),0 5px 16px rgba(232,184,74,.45)}
-.ib{color:#3b2508;border:1px solid #7a5518;background:radial-gradient(circle at 35% 28%,#fff3c4 0,#f2d27e 24%,#d1a046 55%,#9c6c22 86%,#7a5518 100%);
-box-shadow:inset 0 0 0 3px rgba(122,85,24,.35),inset 0 0 0 4px rgba(255,240,190,.45),0 2px 0 #5a3d10,0 4px 10px rgba(0,0,0,.4)}
-.ib:hover{border-color:#5a3d10;box-shadow:inset 0 0 0 3px rgba(122,85,24,.35),inset 0 0 0 4px rgba(255,240,190,.6),0 2px 0 #5a3d10,0 0 0 3px rgba(232,184,74,.18),0 5px 12px rgba(0,0,0,.45)}
-.ib:active{transform:translateY(1px);box-shadow:inset 0 0 0 3px rgba(122,85,24,.35),inset 0 2px 6px rgba(0,0,0,.35),0 1px 0 #5a3d10}
-.ib svg{filter:drop-shadow(0 1px 0 rgba(255,240,190,.6))}
-.card button{color:#fbe7b0;border:1px solid #8a2219;text-shadow:0 1px 0 rgba(0,0,0,.35);
-background:radial-gradient(ellipse 90% 70% at 35% 0%,rgba(255,255,255,.22),rgba(255,255,255,0) 60%),linear-gradient(180deg,#c23a2f,#9c2a22 60%,#82211a);
-box-shadow:inset 0 0 0 2px #82211a,inset 0 0 0 3px rgba(243,210,124,.7),0 3px 0 #5e1611,0 5px 12px rgba(0,0,0,.25)}
-.card button:hover{box-shadow:inset 0 0 0 2px #82211a,inset 0 0 0 3px rgba(251,231,176,.95),0 3px 0 #5e1611,0 0 0 3px rgba(194,58,47,.15),0 6px 14px rgba(0,0,0,.28)}
+/* the seal is stamped in red ink on a small inset tablet: uneven ink, a cream border line, and a little press into the wood */
+.act button::before{content:attr(data-seal);display:grid;place-items:center;width:22px;height:22px;flex:none;border-radius:4px;font:700 14px/1 'Noto Serif SC',serif;color:#fbefd8;text-shadow:0 0 1px rgba(120,20,10,.6);
+background:var(--ink-tex),radial-gradient(circle at 30% 25%,rgba(255,255,255,.16),rgba(255,255,255,0) 50%),radial-gradient(circle at 75% 85%,rgba(0,0,0,.25),rgba(0,0,0,0) 55%),#b3322a;background-size:60px 60px,100% 100%,100% 100%,100% 100%;
+box-shadow:inset 0 0 0 1.5px #b3322a,inset 0 0 0 2.3px rgba(251,239,216,.8),inset 0 1px 2px rgba(0,0,0,.3),0 0 0 1px rgba(40,10,4,.55),0 1px 0 1px rgba(255,220,170,.15);transform:rotate(-3deg)}
+.act button.hot{color:#3a2705;text-shadow:0 1px 0 rgba(255,250,220,.55),0 -1px 0 rgba(120,80,10,.25);border-color:#6a4810;
+background:radial-gradient(ellipse 120% 90% at 30% 0%,rgba(255,255,240,.5),rgba(255,255,240,0) 55%),linear-gradient(180deg,#fbe39c,#e9bf5c 45%,#c99436 80%,#a8761f);
+box-shadow:inset 0 1px 0 rgba(255,255,235,.8),inset 0 -2px 3px rgba(120,80,10,.4),inset 0 0 0 2px rgba(168,118,31,.6),0 1px 0 #9c6c22,0 2px 0 #8a5c1c,0 3px 0 #7a5018,0 4px 0 #5e3d10,0 4px 1px rgba(0,0,0,.45),0 0 0 3px rgba(232,184,74,.22),0 6px 18px rgba(232,184,74,.45)}
+/* round buttons are turned brass: fine lathe rings, a raised milled rim, light sweeping across the metal, and a stamped icon */
+.ib{color:#4a2f08;border:1px solid #5a3d10;
+background:repeating-radial-gradient(circle at 50% 50%,rgba(255,255,255,0) 0,rgba(255,255,255,.07) 1px,rgba(0,0,0,0) 2px,rgba(0,0,0,.05) 3px),
+conic-gradient(from 200deg at 50% 50%,rgba(255,255,240,.45),rgba(255,255,240,0) 18%,rgba(90,55,10,.25) 32%,rgba(255,255,240,0) 46%,rgba(255,255,240,.35) 62%,rgba(255,255,240,0) 78%,rgba(90,55,10,.22) 90%,rgba(255,255,240,.45)),
+radial-gradient(circle at 36% 28%,#fff4cc 0,#f2d384 22%,#d6a54a 52%,#b0802c 78%,#8a5c1c 100%);
+box-shadow:inset 0 0 0 2px #c99436,inset 1px 1px 0 2.5px rgba(255,246,205,.75),inset -1px -1px 0 2.5px rgba(110,72,16,.85),inset 0 0 0 4px rgba(90,55,10,.35),inset 0 0 6px 4px rgba(90,55,10,.2),
+0 1px 0 #8a5c1c,0 2px 0 #76501a,0 3px 0 #5a3d10,0 3px 1px rgba(0,0,0,.45),0 6px 12px rgba(0,0,0,.35);transition:transform .08s,box-shadow .08s,filter .15s}
+.ib:hover{border-color:#5a3d10;filter:brightness(1.07);transform:translateY(-1px)}
+.ib:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px #c99436,inset 1px 1px 0 2.5px rgba(255,246,205,.6),inset -1px -1px 0 2.5px rgba(110,72,16,.85),inset 0 2px 6px rgba(60,35,5,.4),0 1px 0 #5a3d10,0 1px 2px rgba(0,0,0,.4)}
+.ib svg{filter:drop-shadow(0 1px 0 rgba(255,244,205,.75)) drop-shadow(0 -.5px 0 rgba(70,40,5,.5))}
+.card button{color:#fbe7b0;border:1px solid #6e1a13;text-shadow:0 -1px 0 rgba(60,8,4,.6),0 1px 0 rgba(255,200,170,.2);
+background:radial-gradient(ellipse 110% 80% at 32% 0%,rgba(255,255,255,.3),rgba(255,255,255,0) 52%),linear-gradient(180deg,rgba(255,255,255,0) 60%,rgba(0,0,0,.18)),linear-gradient(180deg,#c63c30,#a02c23 60%,#86221a);
+box-shadow:inset 0 1px 0 rgba(255,215,195,.45),inset 0 0 0 2px #86221a,inset 0 0 0 3px rgba(243,210,124,.75),0 1px 0 #6e1a13,0 2px 0 #601610,0 3px 0 #50120d,0 3px 1px rgba(0,0,0,.35),0 6px 12px rgba(0,0,0,.22);transition:transform .08s,box-shadow .08s,filter .15s}
+.card button:hover{filter:brightness(1.06);transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,215,195,.45),inset 0 0 0 2px #86221a,inset 0 0 0 3px rgba(251,231,176,.95),0 1px 0 #6e1a13,0 2px 0 #601610,0 3px 0 #50120d,0 3px 1px rgba(0,0,0,.35),0 8px 16px rgba(0,0,0,.25)}
 .card button.alt{color:#82211a;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0)),#f6ead2;border:1px solid #b8873a;text-shadow:none;
-box-shadow:inset 0 0 0 2px #f6ead2,inset 0 0 0 3px rgba(184,135,58,.55),0 2px 0 rgba(120,80,30,.35)}
-.card button:active{transform:translateY(2px)}
+box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -2px 3px rgba(150,110,50,.18),inset 0 0 0 2px #f6ead2,inset 0 0 0 3px rgba(184,135,58,.6),0 1px 0 #dcc69a,0 2px 0 #cdb284,0 3px 0 #b8975f,0 3px 1px rgba(80,50,10,.3),0 6px 10px rgba(80,50,10,.18)}
+.card button.alt:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 0 0 2px #f6ead2,inset 0 0 0 3px rgba(184,135,58,.85),0 1px 0 #dcc69a,0 2px 0 #cdb284,0 3px 0 #b8975f,0 3px 1px rgba(80,50,10,.3),0 8px 14px rgba(80,50,10,.2)}
+.card button.alt:active{box-shadow:inset 0 2px 4px rgba(120,80,30,.25),inset 0 0 0 2px #f6ead2,inset 0 0 0 3px rgba(184,135,58,.6),0 1px 0 #b8975f}
+.card button:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,215,195,.3),inset 0 0 0 2px #86221a,inset 0 0 0 3px rgba(243,210,124,.7),inset 0 2px 5px rgba(0,0,0,.25),0 1px 0 #50120d,0 1px 2px rgba(0,0,0,.3)}
 @media (max-width:699px){
 .act button{border-radius:12px;gap:5px}
 .act button::before{width:24px;height:24px;font-size:15px}
