@@ -415,6 +415,7 @@ box-shadow:inset 0 -1px 0 rgba(232,184,74,.55),inset 0 1px 0 rgba(255,214,170,.3
 </div>
 </div>
 </header>
+<div id="atmo" aria-hidden="true"></div><div id="season" aria-hidden="true"></div>
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="opts" role="dialog" aria-modal="true" aria-labelledby="optsH">
 <div class="dh"><h2 id="optsH"><span class="dseal" aria-hidden="true">設</span>Settings</h2><button id="bOptsX" class="ib" aria-label="Close settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -435,6 +436,13 @@ box-shadow:inset 0 -1px 0 rgba(232,184,74,.55),inset 0 1px 0 rgba(255,214,170,.3
 <div class="row"><span>Song</span><select id="song" aria-label="Song"></select></div>
 <div class="row"><span>Volume</span><input type="range" id="vol" min="0" max="100" step="1" value="60" aria-label="Music volume"></div>
 <div class="row"><span>Tile sounds</span><button id="bSfx" class="switch" aria-pressed="true" aria-label="Tile sounds"></button></div>
+<div class="row"><span>Ambience<small>Background sounds under the music</small></span><select id="amb" aria-label="Ambience"><option value="off">Off</option><option value="rain">Rain</option><option value="tea">Tea house</option><option value="garden">Garden</option></select></div>
+<div class="row"><span>Ambience volume</span><input type="range" id="ambv" min="0" max="100" step="1" value="50" aria-label="Ambience volume"></div>
+</section>
+<section><h3 data-c="景">Atmosphere</h3>
+<div class="row"><span>Lighting<small>Follows the time of day, with a lamp-lit table after sunset</small></span><select id="light" aria-label="Lighting"><option value="auto">Follow the day</option><option value="day">Daylight</option><option value="evening">Evening lamp</option></select></div>
+<label class="row"><span>Leaf shadows<small>Now and then a branch's shadow drifts over the table</small></span><input type="checkbox" class="switch" id="leafSw"></label>
+<label class="row"><span>Seasonal touches<small>Lanterns at New Year and Mid-Autumn, plum blossom in spring</small></span><input type="checkbox" class="switch" id="seaSw"></label>
 </section>
 <section><h3 data-c="助">Assists</h3>
 <label class="row"><span>Dim blocked tiles<small>Shade tiles you can't take yet</small></span><input type="checkbox" class="switch" id="dim"></label>
@@ -526,7 +534,7 @@ main{padding:8px 6px calc(96px + var(--safe-bottom))}
 }
 </style>
 <main>
-<div class="mat" id="mat"><div id="stage"><div id="board"></div></div><div id="tray" aria-hidden="true"><div id="trayIn"></div></div></div>
+<div class="mat" id="mat"><div id="stage"><div id="board"></div></div><div id="tray" aria-hidden="true"><div id="trayIn"></div></div><div id="leaf" aria-hidden="true"></div></div>
 <p class="note" id="note">Match two identical free tiles. A tile is free when nothing sits on it and its left or right side is open.</p>
 </main>
 
@@ -696,6 +704,28 @@ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vie
 #win .card b{background:var(--ink-tex),radial-gradient(circle at 30% 25%,rgba(255,255,255,.12),rgba(255,255,255,0) 45%),#b3322a;background-size:80px 80px,100% 100%,100%;mix-blend-mode:multiply;color:#fff;
 box-shadow:inset 0 0 0 3px #b3322a,inset 0 0 0 4.5px #fff;opacity:.94}
 #win .ns b{background:var(--ink-tex),#b3322a;background-size:60px 60px,100%;mix-blend-mode:multiply;color:#fff;box-shadow:inset 0 0 0 2px #b3322a,inset 0 0 0 3px #fff}
+/* ---- Atmosphere: the light in the room shifts through the day (cool morning, golden afternoon, a lamp-lit table at night),
+   a branch's shadow sometimes drifts across the cloth, and seasonal lanterns or plum petals appear ---- */
+#atmo{position:fixed;inset:0;z-index:9000;pointer-events:none;transition:opacity 3s;opacity:0}
+:root[data-light] #atmo{mix-blend-mode:multiply}
+:root[data-light=morning] #atmo{opacity:1;background:linear-gradient(160deg,#e6eeff,#f1f5ff 55%,#fbfcff)}
+:root[data-light=afternoon] #atmo{opacity:1;background:linear-gradient(205deg,#ffe6c6,#fff0dc 60%,#fff4e6)}
+:root[data-light=dusk] #atmo{opacity:1;background:radial-gradient(ellipse 75% 70% at 55% 45%,#ffe2c0 0,#f2c79e 55%,#b48a7a 100%)}
+:root[data-light=evening] #atmo{opacity:1;background:radial-gradient(ellipse 58% 56% at 50% 50%,#fff0d6 0,#f0d0a0 30%,#b88a5c 62%,#5e4028 88%,#3e2a1a 100%)}
+@media (max-width:699px){:root[data-light=evening] #atmo{background:radial-gradient(ellipse 90% 55% at 50% 46%,#fff0d6 0,#f0d0a0 35%,#b88a5c 68%,#5e4028 92%,#3e2a1a 100%)}}
+:root[data-light=evening] header,:root[data-light=dusk] header{z-index:9002;filter:brightness(.86) sepia(.1)}
+@media (min-width:700px){:root[data-light=evening] .note,:root[data-light=dusk] .note{position:relative;z-index:9002}}
+#leaf{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5;border-radius:inherit}
+#leaf i{position:absolute;left:0;top:0;width:620px;height:440px;opacity:0;mix-blend-mode:multiply;background:var(--branch) 0 0/100% 100% no-repeat;will-change:transform,opacity}
+#season{position:fixed;inset:0;z-index:9001;pointer-events:none;overflow:hidden}
+#season .ln{position:absolute;width:46px;height:104px;transform-origin:50% 0;animation:sway 5.5s ease-in-out infinite alternate;filter:drop-shadow(0 0 14px rgba(255,120,40,.45)) drop-shadow(0 6px 6px rgba(0,0,0,.35))}
+#season .ln:nth-child(2){animation-duration:6.8s;animation-delay:-2s}
+#season.autumn .ln{filter:drop-shadow(0 0 16px rgba(255,190,80,.5)) drop-shadow(0 6px 6px rgba(0,0,0,.35))}
+:root[data-light=evening] #season .ln,:root[data-light=dusk] #season .ln{filter:drop-shadow(0 0 22px rgba(255,140,50,.8)) drop-shadow(0 0 50px rgba(255,120,40,.35)) drop-shadow(0 6px 6px rgba(0,0,0,.35))}
+@keyframes sway{from{transform:rotate(-3.5deg)}to{transform:rotate(3.5deg)}}
+#season .pt{position:absolute;left:0;top:0;width:13px;height:11px;background:radial-gradient(ellipse 60% 70% at 40% 40%,#fff4f6,#f7b9c8 55%,#e58aa2);border-radius:70% 10% 70% 30%;opacity:.92;box-shadow:0 2px 3px rgba(80,20,30,.18)}
+@media (max-width:699px){#season .ln{width:26px;height:58px}}
+@media (prefers-reduced-motion:reduce){#season .ln{animation:none}}
 .spark{position:absolute;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6d0,#f2c95a 45%,#c9902c);box-shadow:0 0 6px rgba(255,210,110,.8);pointer-events:none;z-index:200010}
 .ring{position:absolute;width:80px;height:80px;border-radius:50%;pointer-events:none;z-index:200009;border:2px solid rgba(255,224,140,.9);box-shadow:0 0 18px rgba(255,210,110,.55),inset 0 0 14px rgba(255,230,160,.45)}
 </style>
@@ -839,6 +869,14 @@ const store={get(k){try{return JSON.parse(localStorage.getItem('mj:'+k))}catch(e
 
 // Songs: chords (bass + pad voicing, semitones from D3), melody scale, rhythms, sections, and voice settings.
 // Jade Garden is the original song, unchanged.
+// ---- Seasons: Lunar New Year (a week before to the Lantern Festival), plum blossom in late winter and spring, Mid-Autumn ----
+const LNY={2025:'01-29',2026:'02-17',2027:'02-06',2028:'01-26',2029:'02-13',2030:'02-03',2031:'01-23',2032:'02-11',2033:'01-31',2034:'02-19',2035:'02-08'};
+const MAF={2025:'10-06',2026:'09-25',2027:'09-15',2028:'10-03',2029:'09-22',2030:'09-12',2031:'10-01',2032:'09-19',2033:'09-08',2034:'09-27',2035:'09-16'};
+const SEASON=(()=>{const q=new URLSearchParams(location.search).get('season');if(q)return q==='none'?null:q;
+  const d=new Date(),y=d.getFullYear(),to=x=>x?Math.round((new Date(`${y}-${x}T12:00`)-d)/864e5):null,l=to(LNY[y]),m=to(MAF[y]);
+  if(l!==null&&l<=7&&l>=-15)return 'lny';if(m!==null&&m<=7&&m>=-3)return 'autumn';return [1,2].includes(d.getMonth())?'spring':null})();
+const seasonOn=()=>{try{return JSON.parse(localStorage.getItem('mj:season'))!==false}catch(e){return true}};
+const inSeason=s=>!s.season||(s.season===SEASON&&seasonOn());
 const SONGS=[
   {name:'Jade Garden',bpm:64,tr:0,lead:'pluck',bright:.6,rest:.3,bellP:.55,air:[700,.012],fb:.32,
    P:[[{b:-12,p:[4,7,11,14]},{b:-15,p:[0,4,7,14]},{b:-19,p:[4,7,9,12]},{b:-17,p:[2,7,9,14]}],
@@ -891,7 +929,14 @@ const SONGS=[
       [{b:-19,p:[2,6,11,14]},{b:-12,p:[4,6,9,16]},{b:-15,p:[4,6,9,14]},{b:-17,p:[4,7,9,16]}]],
    SECS:['intro','A','B','A2','B','breath'],
    MEL:[7,9,12,14,16,19,21,24,26,28,31],
-   R:[[0,1,2,4,6,8],[0,2,3,4,6,10],[0,2,4,5,6,8,12],[0,1,2,3,4,8],[0,2,4,6,7,8,10],[0,3,4,6,8,11,12]]}
+   R:[[0,1,2,4,6,8],[0,2,3,4,6,10],[0,2,4,5,6,8,12],[0,1,2,3,4,8],[0,2,4,6,7,8,10],[0,3,4,6,8,11,12]]},
+  // Spring Festival: bright and busy, with drums, for the Lunar New Year season (it leads the Auto playlist then)
+  {name:'Spring Festival',season:'lny',bpm:92,tr:2,lead:'pluck',bright:.9,rest:.1,bellP:.3,air:[1100,.005],fb:.24,arpAll:true,drum:true,
+   P:[[{b:-12,p:[4,7,9,14]},{b:-19,p:[2,7,11,14]},{b:-15,p:[4,7,9,12]},{b:-12,p:[4,7,12,16]}],
+      [{b:-17,p:[2,4,9,12]},{b:-12,p:[4,7,9,14]},{b:-19,p:[2,7,9,14]},{b:-12,p:[4,7,12,16]}]],
+   SECS:['intro','A','B','A2','B','breath'],
+   MEL:[7,9,12,14,16,19,21,24,26,28,31],
+   R:[[0,1,2,3,4,6],[0,1,2,4,5,6,8],[0,2,3,4,6,7,8],[0,1,2,4,6,8,10],[0,2,4,5,6,7,8],[0,1,2,3,4,6,8,10]]}
 ];
 const SND={AC:null,musicOn:false,sfxOn:true,vol:.6,timer:null,bufs:{},pos:0,nextT:0,phrase:[],motif:null,air:null,songIdx:0,switching:false,
   hz(s){return 146.83*Math.pow(2,(s+this.tr)/12)},
@@ -918,7 +963,7 @@ const SND={AC:null,musicOn:false,sfxOn:true,vol:.6,timer:null,bufs:{},pos:0,next
     let last=P0;this.arr=[{sec:'intro',prog:P0},...mid.map(sec=>{let v;do v=pick(V);while(v===last);last=v;return{sec,prog:v}}),{sec:'end',prog:[P0[0],P0[0],P0[0],P0[0]]}];
     this.len=(this.arr.length-1)*64+5*8;this.tr=s.tr+pick([-2,0,0,2]);this.nudge=.96+Math.random()*.08},
   // Auto: when a piece ends, move on to another song: each round plays every other song once in a shuffled order, so nothing repeats until the rest have played
-  nextPiece(){if(this.auto){if(!this.bag||!this.bag.length){this.bag=SONGS.map((_,k)=>k).filter(k=>k!==this.songIdx).sort(()=>Math.random()-.5)}
+  nextPiece(){if(this.auto){if(!this.bag||!this.bag.length){this.bag=SONGS.map((_,k)=>k).filter(k=>k!==this.songIdx&&inSeason(SONGS[k])).sort(()=>Math.random()-.5)}
       this.setSong(this.bag.shift(),{fade:4,gap:this.E*6})}
     else{const g=this.E*8;this.plan();this.E=60/this.cur.bpm/2*(this.slow||1)/this.nudge;this.pos=0;this.motif=null;this.nextT+=g}},
   newBus(){const c=this.AC,G=v=>{const n=c.createGain();n.gain.value=v;return n};
@@ -1562,9 +1607,129 @@ document.addEventListener('keydown',e=>{if($('rec').classList.contains('on')){if
   if(e.key==='h')hint();else if(e.key==='u'||(e.key==='z'&&(e.ctrlKey||e.metaKey)))undo();else if(e.key==='Escape')$('win').classList.remove('on')});
 const ro=new ResizeObserver(()=>fit());ro.observe($('stage'));addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);
 
+// ---- Ambience: rain, a tea house or a garden, all generated live (no recordings). Steady beds of shaped noise,
+// with small events scheduled a moment ahead: drops and drips, voices, cups and kettle, birds, wind gusts and a stream ----
+const AMB={kind:'off',lv:.5,bus:null,nodes:[],timer:null,nx:{},nb:{},
+  noise(c,sec,type){const k=type+sec;if(this.nb[k])return this.nb[k];const sr=c.sampleRate,n=Math.floor(sr*sec),f=Math.floor(sr*.05),b=c.createBuffer(2,n,sr);
+    for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);let b0=0,b1=0,b2=0,br=0;
+      for(let i=0;i<n;i++){const w=Math.random()*2-1;
+        if(type==='pink'){b0=.99765*b0+w*.099046;b1=.963*b1+w*.2965164;b2=.57*b2+w*1.0526913;d[i]=(b0+b1+b2+w*.1848)*.16}
+        else if(type==='brown'){br=(br+.02*w)/1.02;d[i]=br*3.2}else d[i]=w*.45}
+      for(let i=0;i<f;i++){const a=i/f;d[i]=d[i]*a+d[n-f+i]*(1-a)}}// blend the loop point so it never clicks
+    return this.nb[k]=b},
+  bed(type,sec,filters,gain,pan=0){const c=SND.AC,s=c.createBufferSource(),b=this.noise(c,sec,type);s.buffer=b;s.loop=true;s.loopEnd=(b.length-Math.floor(c.sampleRate*.05))/c.sampleRate;
+    let n=s,last=null;filters.forEach(([t,f,q])=>{const fl=c.createBiquadFilter();fl.type=t;fl.frequency.value=f;if(q)fl.Q.value=q;n.connect(fl);n=last=fl});
+    const g=c.createGain();g.gain.value=gain;n.connect(g);let o=g;if(pan){const p=c.createStereoPanner();p.pan.value=pan;g.connect(p);o=p}o.connect(this.bus);
+    s.start(c.currentTime,Math.random()*sec*.8);this.nodes.push(s);return{g,f:last}},
+  out(pan){const c=SND.AC,p=c.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,pan));p.connect(this.bus);return p},
+  env(g,t,v,a,d){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)},
+  // a short pitched blip: water drops, bubbles, bird notes
+  blip(t,f0,f1,dur,v,pan,type='sine'){const c=SND.AC,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+    this.env(g,t,v,Math.min(.006,dur*.2),dur);o.connect(g).connect(this.out(pan));o.start(t);o.stop(t+dur+.05)},
+  // a short burst of filtered noise: raindrops, rustles
+  burst(t,f,q,dur,v,pan){const c=SND.AC,s=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain();s.buffer=this.noise(c,2,'white');b.type='bandpass';b.frequency.value=f;b.Q.value=q;
+    this.env(g,t,v,.002,dur);s.connect(b).connect(g).connect(this.out(pan));s.start(t,Math.random()*1.5,dur+.05)},
+  // porcelain: a few inharmonic modes ringing down quickly
+  clink(t,base,v,pan){[[1,1],[1.63,.6],[2.32,.45],[3.1,.25]].forEach(([m,a])=>this.blip(t,base*m,base*m*.997,.18+.3*a,v*a,pan))},
+  // a swell of filtered noise whose centre glides: tea being poured, a gust, thunder
+  swell(t,type,f0,f1,q,dur,v,pan,shape=.35){const c=SND.AC,s=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain();s.buffer=this.noise(c,6,type);s.loop=true;b.type='bandpass';b.Q.value=q;
+    b.frequency.setValueAtTime(f0,t);b.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+dur*shape);g.gain.linearRampToValueAtTime(0,t+dur);
+    s.connect(b).connect(g).connect(this.out(pan));s.start(t,Math.random()*4);s.stop(t+dur+.1)},
+  // one syllable of distant speech: a buzz shaped by two vowel formants, muffled by the room
+  syl(t,f0,dur,v,pan){const c=SND.AC,o=c.createOscillator(),g=c.createGain(),lp=c.createBiquadFilter(),F=[[280+Math.random()*520,6],[850+Math.random()*1300,8]];
+    o.type='sawtooth';o.frequency.setValueAtTime(f0,t);o.frequency.linearRampToValueAtTime(f0*(.9+Math.random()*.2),t+dur);lp.type='lowpass';lp.frequency.value=1500;
+    const p=this.out(pan);F.forEach(([f,q],k)=>{const b=c.createBiquadFilter();b.type='bandpass';b.frequency.value=f;b.Q.value=q;const bg=c.createGain();bg.gain.value=k?.5:1;o.connect(b).connect(bg).connect(lp)});
+    lp.connect(g).connect(p);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+dur*.25);g.gain.linearRampToValueAtTime(v*.7,t+dur*.7);g.gain.linearRampToValueAtTime(0,t+dur);o.start(t);o.stop(t+dur+.05)},
+  bird(t,pan){const r=Math.random,v=.09+r()*.08,k=Math.floor(r()*3);let x=t;
+    if(k===0){const n=3+Math.floor(r()*5),f=3000+r()*2000;for(let i=0;i<n;i++){const d=.05+r()*.07,ff=f*(.9+r()*.25);this.blip(x,ff,ff*(r()<.5?.7:1.3),d,v,pan);x+=d+.03+r()*.07}}
+    else if(k===1){const n=8+Math.floor(r()*9),a=3600+r()*1200,b=a*(1.12+r()*.1);for(let i=0;i<n;i++){this.blip(x,i%2?a:b,(i%2?a:b)*.92,.035,v*.8,pan);x+=.045}}
+    else{const n=2+Math.floor(r()*2);let f=1500+r()*900;for(let i=0;i<n;i++){const d=.22+r()*.2;this.blip(x,f,f*(r()<.5?1.18:.86),d,v*.9,pan,'triangle');x+=d+.08;f*=r()<.5?1.12:.9}}},
+  // what each place sounds like, and when its next little event happens
+  K:{
+    rain:{beds(A){A.bed('pink',6,[['lowpass',2400],['highpass',260]],.32);A.bed('white',5,[['bandpass',6500,.6]],.03);A.bed('brown',7,[['lowpass',380]],.2)},
+      ev:{patter:[.03,.09,(A,t)=>A.burst(t,1800+Math.random()*4500,5,.012,.03+Math.random()*.06,Math.random()*1.8-.9)],
+        drip:[.5,2.2,(A,t)=>{const f=1100+Math.random()*900;A.blip(t,f,f*.5,.05,.11+Math.random()*.07,Math.random()*1.4-.7)}],
+        thunder:[80,200,(A,t)=>A.swell(t,'brown',60,140,.7,5+Math.random()*4,.9,Math.random()-.5,.25)]}},
+    tea:{beds(A){A.bed('brown',6,[['lowpass',520]],.32);A.bed('white',5,[['bandpass',3200,1.2]],.012,-.45)},
+      ev:{talk:[.6,2.6,(A,t)=>{const f0=95+Math.random()*130,pan=Math.random()*1.6-.8,n=3+Math.floor(Math.random()*9);let x=t;
+          for(let i=0;i<n;i++){const d=.1+Math.random()*.16;A.syl(x,f0*(.92+Math.random()*.16),d,.04+Math.random()*.025,pan);x+=d+Math.random()*.06}}],
+        bubble:[.08,.4,(A,t)=>{const f=170+Math.random()*260;A.blip(t,f,f*1.5,.03,.03+Math.random()*.03,-.45)}],
+        cup:[4,13,(A,t)=>{const f=2100+Math.random()*700,p=Math.random()*1.4-.7;A.clink(t,f,.05,p);if(Math.random()<.45)A.clink(t+.1+Math.random()*.1,f*.8,.04,p)}],
+        pour:[28,70,(A,t)=>A.swell(t,'white',520,1500,3,2.4+Math.random(),.06,Math.random()*.8-.4,.15)]}},
+    garden:{beds(A){A.wind=A.bed('pink',8,[['lowpass',650]],.16);A.rust=A.bed('white',6,[['bandpass',3600,.8]],.012);
+        A.bed('pink',5,[['bandpass',950,.7]],.08,.5);A.bed('white',5,[['bandpass',2600,1]],.01,.5)},
+      ev:{gust:[3,8,(A,t)=>{const d=2+Math.random()*2;A.wind.g.gain.linearRampToValueAtTime(.08+Math.random()*.22,t+d);A.rust.g.gain.linearRampToValueAtTime(.004+Math.random()*.035,t+d)}],
+        stream:[.05,.2,(A,t)=>{const f=500+Math.random()*1200;A.blip(t,f,f*1.6,.022,.012+Math.random()*.025,.4+Math.random()*.3)}],
+        bird:[2.5,9,(A,t)=>A.bird(t,Math.random()*1.6-.8)],
+        dove:[30,70,(A,t)=>{let x=t;const f=470+Math.random()*80;[1,1.1,.95,1].slice(0,3+Math.floor(Math.random()*2)).forEach((m,i)=>{const d=i===1?.45:.28;A.blip(x,f*m,f*m*.94,d,.03,-.6,'triangle');x+=d+.12})}]}}},
+  set(kind){if(kind===this.kind&&this.bus)return;this.kind=kind;const c=SND.init();if(!c)return;
+    if(this.bus){const old=this.bus,nodes=this.nodes,t=c.currentTime;old.gain.cancelScheduledValues(t);old.gain.setValueAtTime(old.gain.value,t);old.gain.linearRampToValueAtTime(0,t+1.2);
+      setTimeout(()=>{nodes.forEach(n=>{try{n.stop()}catch(e){}});try{old.disconnect()}catch(e){}},1500)}
+    this.bus=null;this.nodes=[];clearInterval(this.timer);if(kind==='off'||!this.K[kind])return;
+    const t=c.currentTime;this.bus=c.createGain();this.bus.gain.setValueAtTime(0,t);this.bus.gain.linearRampToValueAtTime(this.lv*.9,t+2.5);this.bus.connect(SND.master);
+    const snd=c.createGain();snd.gain.value=.35;this.bus.connect(snd).connect(SND.rev);
+    const P=this.K[kind];P.beds(this);this.nx={};Object.keys(P.ev).forEach(k=>this.nx[k]=t+.5+Math.random()*P.ev[k][1]*.5);
+    this.timer=setInterval(()=>{if(!this.bus||c.state!=='running')return;const now=c.currentTime,ahead=now+.35;
+      Object.entries(P.ev).forEach(([k,[lo,hi,fn]])=>{if(this.nx[k]<now-1)this.nx[k]=now;while(this.nx[k]<ahead){fn(this,this.nx[k]);this.nx[k]+=lo+Math.random()*(hi-lo)}})},120)},
+  setLv(v){this.lv=v;if(this.bus&&SND.AC){const t=SND.AC.currentTime;this.bus.gain.cancelScheduledValues(t);this.bus.gain.setTargetAtTime(v*.9,t,.2)}}};
+
+// ---- Atmosphere ----
+// Light follows the day: sunrise and sunset are estimated from the date (no location needed), shifting through the year
+function lightNow(){const pref=store.get('light')||'auto';if(pref==='evening')return 'evening';if(pref==='day')return 'day';
+  const d=new Date(),h=d.getHours()+d.getMinutes()/60,doy=(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5,
+    c=Math.cos(2*Math.PI*(doy-172)/365),set=18.3+1.5*c,rise=6.2-1.3*c;
+  if(h<rise||h>=set+.5)return 'evening';if(h<rise+3)return 'morning';if(h>=set-.8)return 'dusk';if(h>=set-3.6)return 'afternoon';return 'day'}
+function applyLight(){document.documentElement.dataset.light=lightNow()}
+applyLight();setInterval(applyLight,60000);
+$('light').value=store.get('light')||'auto';$('light').onchange=()=>{store.set('light',$('light').value);applyLight()};
+// A branch of leaves, blurred like a shadow cast from a window, drifting slowly across the table now and then
+document.documentElement.style.setProperty('--branch',(()=>{let p='';const R=(()=>{let x=7;return()=>(x=(x*16807)%2147483647)/2147483647})();
+  p+=`<path d='M-20 330 C 120 270 240 220 380 150 S 560 60 600 30' stroke='#000' stroke-width='12' fill='none'/><path d='M200 236 C 240 300 260 330 300 380' stroke='#000' stroke-width='5' fill='none'/>`;
+  for(let i=0;i<26;i++){const t=i/26,x=-10+t*590,y=330-t*290+(R()-.5)*30,a=(R()*140-70)+(i%2?-35:35),l=62+R()*46;
+    p+=`<ellipse cx='${x.toFixed(0)}' cy='${y.toFixed(0)}' rx='${(l/2).toFixed(0)}' ry='${(l/5.2).toFixed(0)}' transform='rotate(${a.toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)}) translate(${(l/2.4).toFixed(0)} 0)'/>`}
+  return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='-40 -40 680 480'><filter id='b' x='-20%' y='-20%' width='140%' height='140%'><feGaussianBlur stdDeviation='11'/></filter><g filter='url(#b)'>${p}</g></svg>`)}")`})());
+let leafT;
+function leafDrift(){clearTimeout(leafT);const on=store.get('leaves')!==false;if(!on||REDUCE.matches){return}
+  leafT=setTimeout(()=>{const lt=document.documentElement.dataset.light;
+    if(!document.hidden&&!paused&&lt!=='evening'){const box=$('leaf'),w=box.offsetWidth,h=box.offsetHeight,e=document.createElement('i');box.appendChild(e);
+      const y0=-120+Math.random()*Math.max(60,h-260),sc=.9+Math.random()*.7,dur=38000+Math.random()*22000,op=lt==='dusk'?.2:.26;
+      const a=e.animate([{transform:`translate(${-640*sc}px,${y0}px) rotate(-4deg) scale(${sc})`,opacity:0},{opacity:op,offset:.15},
+        {transform:`translate(${w*.45-280}px,${y0+30}px) rotate(3deg) scale(${sc})`,opacity:op,offset:.5},{opacity:op,offset:.85},{transform:`translate(${w+80}px,${y0+10}px) rotate(-2deg) scale(${sc})`,opacity:0}],
+        {duration:dur,easing:'linear'});a.onfinish=()=>e.remove()}
+    leafDrift()},(store.get('leafSeen')?90000:25000)+Math.random()*110000);store.set('leafSeen',true)}
+$('leafSw').checked=store.get('leaves')!==false;$('leafSw').onchange=()=>{store.set('leaves',$('leafSw').checked);$('leaf').innerHTML='';leafDrift()};
+leafDrift();
+// Seasonal touches
+const LANTERN=(red)=>{const b=red?['#e0362a','#a8201a','#7a120e']:['#ffb347','#e8862a','#b0581a'];
+  return `<svg viewBox='0 0 46 104' xmlns='http://www.w3.org/2000/svg'><defs><radialGradient id='g${red?1:0}' cx='40%' cy='40%' r='65%'><stop offset='0' stop-color='#fff1c8'/><stop offset='.28' stop-color='${b[0]}'/><stop offset='.75' stop-color='${b[1]}'/><stop offset='1' stop-color='${b[2]}'/></radialGradient></defs>
+  <path d='M23 0V20' stroke='#3a2410' stroke-width='1.4'/><rect x='14' y='18' width='18' height='6' rx='2' fill='#d9a441' stroke='#7a5518' stroke-width='.8'/>
+  <ellipse cx='23' cy='${red?52:50}' rx='21' ry='${red?28:24}' fill='url(#g${red?1:0})'/>
+  ${[-14,-7,0,7,14].map(x=>`<path d='M${23+x*.35} ${red?25:27}Q${23+x*1.55} ${red?52:50} ${23+x*.35} ${red?79:73}' stroke='${b[2]}' stroke-opacity='.55' stroke-width='1' fill='none'/>`).join('')}
+  <rect x='14' y='${red?78:72}' width='18' height='6' rx='2' fill='#d9a441' stroke='#7a5518' stroke-width='.8'/>
+  ${red?`<text x='23' y='59' font-family="'Noto Serif SC',serif" font-size='17' font-weight='700' text-anchor='middle' fill='#f6d27a'>福</text>`:''}
+  <path d='M23 ${red?84:78}V${red?100:94}M19 ${red?86:80}l-2 ${red?14:13}M27 ${red?86:80}l2 ${red?14:13}' stroke='${red?'#c9302a':'#e8a23a'}' stroke-width='1.6' stroke-linecap='round'/></svg>`};
+let petalT;
+function applySeason(){const box=$('season'),on=seasonOn()&&SEASON;box.className=on?SEASON:'';box.innerHTML='';clearTimeout(petalT);
+  if(!on)return;
+  if(SEASON==='lny'||SEASON==='autumn'){[0,1].forEach(k=>{const d=document.createElement('div');d.className='ln';d.innerHTML=LANTERN(SEASON==='lny');box.appendChild(d)});placeLanterns()}
+  if(SEASON==='spring'&&!REDUCE.matches){const fall=()=>{if(!document.hidden&&!paused&&box.querySelectorAll('.pt').length<9){const n=1+Math.floor(Math.random()*3);
+      for(let i=0;i<n;i++){const p=document.createElement('i');p.className='pt';box.appendChild(p);const W=innerWidth,H=innerHeight,x0=Math.random()*W*.9-W*.1,dx=W*(.15+Math.random()*.3),du=9000+Math.random()*7000,r=Math.random()*360;
+        const a=p.animate([{transform:`translate(${x0}px,-20px) rotate(${r}deg)`,opacity:0},{opacity:.92,offset:.08},{transform:`translate(${x0+dx*.5+30}px,${H*.5}px) rotate(${r+200}deg)`,offset:.5},{opacity:.85,offset:.9},{transform:`translate(${x0+dx}px,${H+20}px) rotate(${r+420}deg)`,opacity:0}],
+          {duration:du,delay:i*700,easing:'linear'});a.onfinish=()=>p.remove()}}
+    petalT=setTimeout(fall,6000+Math.random()*9000)};petalT=setTimeout(fall,2500)}}
+function placeLanterns(){const l=$('season').querySelectorAll('.ln');if(!l.length)return;const hb=document.querySelector('header').getBoundingClientRect().bottom,narrow=innerWidth<700;
+  const mr=$('mat').getBoundingClientRect(),xL=narrow?4:Math.max(6,mr.left-20),xR=narrow?innerWidth-30:Math.min(innerWidth-52,mr.right-26);
+  l[0].style.left=xL+'px';l[1].style.left=xR+'px';l.forEach(e=>e.style.top=(hb-2)+'px')}
+addEventListener('resize',placeLanterns);
+$('seaSw').checked=seasonOn();$('seaSw').onchange=()=>{store.set('season',$('seaSw').checked);applySeason()};
+applySeason();
+if(SEASON&&seasonOn()){const y=new Date().getFullYear(),k='greet:'+SEASON+y;if(!store.get(k)){store.set(k,true);setTimeout(()=>note(SEASON==='lny'?'<b>Happy Lunar New Year!</b> Lanterns are up and a festive song leads the music this season.':SEASON==='autumn'?'<b>Happy Mid-Autumn Festival!</b> Lanterns are lit for the full moon.':'<b>Plum blossom season.</b> Petals drift over the table now and then.',6000),2600)}}
+
 // Song: 'auto' (the default) moves from song to song on its own; a number pins one song, which still re-arranges itself each time round
 if(!store.get('songAuto1')){store.set('songAuto1',true);store.set('song','auto')}
-const songPref=store.get('song')??'auto';SND.auto=songPref==='auto';SND.setSong(SND.auto?Math.floor(Math.random()*SONGS.length):(+songPref||0));
+const songPref=store.get('song')??'auto';SND.auto=songPref==='auto';
+{const ok=SONGS.map((_,k)=>k).filter(k=>inSeason(SONGS[k])),fest=SONGS.findIndex(x=>x.season&&x.season===SEASON&&seasonOn());
+ SND.setSong(SND.auto?(fest>=0?fest:SEASON==='autumn'&&seasonOn()?SONGS.findIndex(x=>x.name==='Moonlit Water'):ok[Math.floor(Math.random()*ok.length)]):(+songPref||0))}
 const wantMusic=store.get('music')===true;SND.sfxOn=store.get('sfx')!==false;SND.vol=(store.get('vol')??60)/100;
 $('vol').value=Math.round(SND.vol*100);$('bSfx').setAttribute('aria-pressed',SND.sfxOn);$('bMus').setAttribute('aria-pressed',wantMusic);
 $('bMus').onclick=()=>{const on=!SND.musicOn;SND.setMusic(on);$('bMus').setAttribute('aria-pressed',on);store.set('music',on)};
@@ -1576,6 +1741,10 @@ $('song').onchange=()=>{const v=$('song').value;store.set('song',v==='auto'?'aut
   if(v!=='auto')SND.setSong(+v);
   if(!SND.musicOn){SND.setMusic(true);$('bMus').setAttribute('aria-pressed',true);store.set('music',true)}};
 $('vol').oninput=e=>{const v=e.target.value/100;SND.setVol(v);store.set('vol',e.target.value)};
+const wantAmb=store.get('amb')||'off';AMB.lv=(store.get('ambv')??50)/100;$('amb').value=wantAmb;$('ambv').value=Math.round(AMB.lv*100);
+$('amb').onchange=()=>{store.set('amb',$('amb').value);AMB.set($('amb').value)};
+$('ambv').oninput=e=>{AMB.setLv(e.target.value/100);store.set('ambv',+e.target.value)};
+if(wantAmb!=='off')document.addEventListener('pointerdown',function f(){document.removeEventListener('pointerdown',f);if(!AMB.bus)AMB.set(store.get('amb')||'off')});
 if(wantMusic)document.addEventListener('pointerdown',function f(ev){document.removeEventListener('pointerdown',f);if(ev.target.id!=='bMus'&&!SND.musicOn)SND.setMusic(true)});
 document.addEventListener('visibilitychange',()=>{if(!SND.AC)return;if(document.hidden)SND.AC.suspend().catch(()=>{});else SND.AC.resume().catch(()=>{})});
 // Settings panel
