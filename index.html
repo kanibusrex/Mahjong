@@ -525,7 +525,8 @@ box-shadow:inset 0 -1px 0 rgba(0,0,0,.06),1px 1px 0 #e1d3b0,2px 2px 0 var(--tb1)
 #win .chip.gold strong{color:#82211a}
 #win .card p{color:#6a5438}
 @media (max-width:699px){#win .card{margin:18px 0;padding:26px 20px 22px}#win .big{font-size:46px}#win .card b{width:58px;height:58px;font-size:36px}}
-.spark{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--gold);pointer-events:none;z-index:100000}
+.spark{position:absolute;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6d0,#f2c95a 45%,#c9902c);box-shadow:0 0 6px rgba(255,210,110,.8);pointer-events:none;z-index:200010}
+.ring{position:absolute;width:80px;height:80px;border-radius:50%;pointer-events:none;z-index:200009;border:2px solid rgba(255,224,140,.9);box-shadow:0 0 18px rgba(255,210,110,.55),inset 0 0 14px rgba(255,230,160,.45)}
 </style>
 <div id="pause" role="dialog" aria-modal="true" aria-labelledby="ph">
 <div class="card">
@@ -768,7 +769,7 @@ const SND={AC:null,musicOn:false,sfxOn:true,vol:.6,timer:null,bufs:{},pos:0,next
     this.vg=G(0);this.vg.connect(this.master);const rs=G(.6);rs.channelCount=1;rs.channelCountMode='explicit';this.vg.connect(rs).connect(this.rev);
     this.newBus();
     this.sfx=G(.7);this.sfx.connect(this.master);const ss=G(.25);ss.channelCount=1;ss.channelCountMode='explicit';this.sfx.connect(ss).connect(this.rev);
-    const nb=c.createBuffer(1,c.sampleRate*.2,c.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;this.noise=nb},
+    const nb=c.createBuffer(1,c.sampleRate*.2,c.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;this.noise=nb;this.bank(c)},
   init(){if(!this.AC){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;this.graph(new A())}
     if(this.AC.state==='suspended')this.AC.resume().catch(()=>{});return this.AC},
   ks(semi,dur,bright){const k=(semi+this.tr)+'|'+dur+'|'+bright;if(this.bufs[k])return this.bufs[k];
@@ -840,30 +841,46 @@ const SND={AC:null,musicOn:false,sfxOn:true,vol:.6,timer:null,bufs:{},pos:0,next
   // Zen plays every song a little slower
   setSlow(on){this.slow=on?1.3:1;if(this.cur)this.E=60/this.cur.bpm/2*this.slow/(this.nudge||1)},
   setVol(v){this.vol=v;if(this.AC&&this.musicOn){const t=this.AC.currentTime;this.vg.gain.cancelScheduledValues(t);this.vg.gain.setTargetAtTime(v*.9,t,.2)}},
-  // Tile-on-tile clack: a short noise transient plus a few inharmonic modes, as ivory or bone rings when struck
-  clack(t,v=1,pitch=1,pan=0){const c=this.AC,out=c.createStereoPanner();out.pan.value=pan;out.connect(this.sfx);
-    const s=c.createBufferSource(),hp=c.createBiquadFilter(),ng=c.createGain();s.buffer=this.noise;s.playbackRate.value=.8+Math.random()*.5;
-    hp.type='bandpass';hp.frequency.value=(3000+Math.random()*1800)*pitch;hp.Q.value=.9;ng.gain.setValueAtTime(.26*v,t);ng.gain.exponentialRampToValueAtTime(.0001,t+.012+Math.random()*.006);
-    s.connect(hp).connect(ng).connect(out);s.start(t,Math.random()*.1);s.stop(t+.03);
-    [[1,.11,.045],[1.63,.07,.03],[2.71,.04,.02]].forEach(([r,a,d])=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=2250*pitch*r*(.97+Math.random()*.06);
-      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a*v,t+.0015);g.gain.exponentialRampToValueAtTime(.0001,t+d*(.8+Math.random()*.4));o.connect(g).connect(out);o.start(t);o.stop(t+d*1.3+.01)})},
-  // Wooden knock: the pair set down on the table, a low body thump under a bright contact
-  knock(t,v=1){const c=this.AC,o=c.createOscillator(),g=c.createGain(),o2=c.createOscillator(),g2=c.createGain(),f=170+Math.random()*25;
-    o.frequency.setValueAtTime(f*1.25,t);o.frequency.exponentialRampToValueAtTime(f,t+.03);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.34*v,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+.16);
-    o2.frequency.value=f*2.43;g2.gain.setValueAtTime(0,t);g2.gain.linearRampToValueAtTime(.12*v,t+.002);g2.gain.exponentialRampToValueAtTime(.0001,t+.07);
-    const s=c.createBufferSource(),lp=c.createBiquadFilter(),ng=c.createGain();s.buffer=this.noise;lp.type='lowpass';lp.frequency.value=1100;ng.gain.setValueAtTime(.3*v,t);ng.gain.exponentialRampToValueAtTime(.0001,t+.04);
-    o.connect(g).connect(this.sfx);o2.connect(g2).connect(this.sfx);s.connect(lp).connect(ng).connect(this.sfx);o.start(t);o.stop(t+.18);o2.start(t);o2.stop(t+.09);s.start(t);s.stop(t+.05)},
-  tick(v=1){if(!this.sfxOn||!this.init())return;this.clack(this.AC.currentTime+.005,v,.9+Math.random()*.2,(Math.random()-.5)*.3)},
-  match(){if(!this.sfxOn||!this.init())return;const t=this.AC.currentTime+.01,i=6+Math.floor(Math.random()*3);
-    this.clack(t,1,1+Math.random()*.08,-.1);this.clack(t+.028+Math.random()*.01,.8,.92+Math.random()*.08,.1);this.knock(t+.07,.9);
-    this.play(t+.12,this.MEL[i]+12,.16,this.sfx,{dur:2,bright:.7});this.play(t+.21,this.MEL[i+2]+12,.13,this.sfx,{dur:2.2,bright:.7})},
+  // Tile sounds are modal impacts: each strike rings a handful of inharmonic resonances (as a solid ivory or
+  // resin block does) excited by a sub-millisecond contact pulse. A bank of variants is rendered once, and each
+  // play picks one at random with its own pitch, level and pan, so no two clicks are the same.
+  imp(sr,o){const len=Math.floor(sr*o.len),d=new Float32Array(len),hits=o.hits||[[0,1]];
+    hits.forEach(([t0,amp])=>{const s0=Math.floor(t0*sr);
+      o.modes.forEach(([f,a,dc])=>{const ff=f*(.96+Math.random()*.08),w=2*Math.PI*ff/sr,ph=Math.random()*6.28,k=1/(dc*(.8+Math.random()*.4)*sr);
+        for(let i=s0;i<len;i++){const n=i-s0,env=Math.exp(-n*k);if(env<.0005)break;d[i]+=amp*a*env*Math.sin(ph+w*n)}});
+      // contact noise: a very short broadband tick, coloured by o.bright (0 dull felt .. 1 hard ivory)
+      let lp=0;const nk=1/(o.click*sr);for(let n=0;n<sr*.012&&s0+n<len;n++){const x=Math.random()*2-1;lp+=(x-lp)*(.15+o.bright*.8);d[s0+n]+=amp*o.noise*Math.exp(-n*nk)*(o.bright>.5?x-lp*.6:lp)}});
+    const pc=Math.floor(sr*.0004);for(let i=0;i<pc&&i<len;i++)d[i]*=i/pc;
+    let pk=0;for(let i=0;i<len;i++)pk=Math.max(pk,Math.abs(d[i]));for(let i=0;i<len;i++)d[i]*=.9/(pk||1);return d},
+  bank(c){const sr=c.sampleRate,buf=d=>{const b=c.createBuffer(1,d.length,sr);b.getChannelData(0).set(d);return b},R=(a,b)=>a+Math.random()*(b-a),B={clack:[],tap:[],knock:[]};
+    for(let v=0;v<8;v++){// ivory on ivory: two bright blocks, each with its own modes, often with a tiny bounce
+      const f1=R(2050,2600),f2=f1*R(1.04,1.14),rt=[1,1.59,2.14,2.77,3.36,4.12,5.05],am=[1,.75,.55,.42,.3,.2,.12],dc=[.03,.026,.021,.017,.013,.01,.008];
+      const modes=[...rt.map((r,k)=>[f1*r,am[k],dc[k]]),...rt.slice(0,5).map((r,k)=>[f2*r,am[k]*.8,dc[k]*.9])];
+      B.clack.push(buf(this.imp(sr,{len:.16,modes,bright:.9,noise:.9,click:.0007,hits:Math.random()<.7?[[0,1],[R(.003,.007),R(.18,.35)]]:[[0,1]]})))}
+    for(let v=0;v<6;v++){// a tile set down or picked up on the cloth: muffled modes over a soft thump
+      const f=R(1150,1500);B.tap.push(buf(this.imp(sr,{len:.09,modes:[[f,1,.011],[f*1.62,.6,.008],[f*2.3,.35,.006],[R(150,210),.9,.018],[R(380,460),.4,.012]],bright:.25,noise:.7,click:.0012})))}
+    for(let v=0;v<4;v++){// a tile knocked on the wooden rim: low woody modes
+      const f=R(190,240);B.knock.push(buf(this.imp(sr,{len:.2,modes:[[f,1,.05],[f*2.43,.5,.03],[f*3.9,.3,.018],[R(1700,2100),.25,.012]],bright:.5,noise:.6,click:.001})))}
+    this.B=B},
+  hit(kind,t,v=1,rate=1,pan=0){const c=this.AC;if(!this.B)this.bank(c);const L=this.B[kind],s=c.createBufferSource(),g=c.createGain(),pn=c.createStereoPanner();
+    s.buffer=L[Math.floor(Math.random()*L.length)];s.playbackRate.value=rate*(.95+Math.random()*.1);g.gain.value=v;pn.pan.value=pan;s.connect(g).connect(pn).connect(this.sfx);s.start(t)},
+  tick(v=1){if(!this.sfxOn||!this.init())return;this.hit('tap',this.AC.currentTime+.003,.42*v,1,(Math.random()-.5)*.3)},
+  // A matched pair: the two tiles meet in the air (delay = when they touch on screen) with a hard ivory clack,
+  // then a faint note from the current song's scale as they lift away
+  match(delay=0){if(!this.sfxOn||!this.init())return;const t=this.AC.currentTime+delay,i=6+Math.floor(Math.random()*3);
+    this.hit('clack',t,.78,1,(Math.random()-.5)*.2);
+    if(this.MEL){this.play(t+.09,this.MEL[i]+12,.07,this.sfx,{dur:1.6,bright:.7});this.play(t+.17,this.MEL[i+2]+12,.055,this.sfx,{dur:1.8,bright:.7})}},
   deny(){if(!this.sfxOn||!this.init())return;const c=this.AC,t=c.currentTime,o=c.createOscillator(),gn=c.createGain();o.type='sine';o.frequency.setValueAtTime(190,t);o.frequency.exponentialRampToValueAtTime(130,t+.1);gn.gain.setValueAtTime(.12,t);gn.gain.exponentialRampToValueAtTime(.0001,t+.14);o.connect(gn).connect(this.sfx);o.start(t);o.stop(t+.16)},
   chime(){if(!this.sfxOn||!this.init())return;const t=this.AC.currentTime;this.bell(t,31,.05,this.sfx);this.bell(t+.14,36,.04,this.sfx)},
-  // Shuffle: tiles slide on the cloth and clatter against each other, denser in the middle
-  shuffle(){if(!this.sfxOn||!this.init())return;const c=this.AC,t=c.currentTime+.01,D=.85;
-    for(let k=0;k<34;k++){const u=Math.random(),x=(u+Math.random())/2*D;this.clack(t+x,.35+Math.random()*.55*Math.sin(Math.PI*x/D),.8+Math.random()*.45,(Math.random()-.5)*.8)}
-    const s=c.createBufferSource(),lp=c.createBiquadFilter(),g=c.createGain();s.buffer=this.noise;s.loop=true;s.playbackRate.value=.6;lp.type='bandpass';lp.frequency.value=700;lp.Q.value=.7;
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+.25);g.gain.linearRampToValueAtTime(.06,t+.6);g.gain.linearRampToValueAtTime(0,t+D+.1);s.connect(lp).connect(g).connect(this.sfx);s.start(t);s.stop(t+D+.15)},
+  // Shuffle: tiles slide and tumble on the cloth: a dense, uneven run of clacks and taps over a sliding hiss
+  shuffle(){if(!this.sfxOn||!this.init())return;const c=this.AC,t=c.currentTime+.01,D=1.05;
+    for(let k=0;k<46;k++){const x=Math.pow(Math.random(),.8)*D,en=Math.sin(Math.PI*Math.min(1,x/D+.08)),hard=Math.random()<.6;
+      this.hit(hard?'clack':'tap',t+x,(hard?.16:.3)+Math.random()*.3*en,.85+Math.random()*.35,(Math.random()-.5)*.9)}
+    for(let k=0;k<3;k++)this.hit('knock',t+.15+Math.random()*.7,.12+Math.random()*.1,1,(Math.random()-.5)*.8);
+    const s=c.createBufferSource(),bp=c.createBiquadFilter(),g=c.createGain(),lf=c.createOscillator(),lg=c.createGain();s.buffer=this.noise;s.loop=true;s.playbackRate.value=.5;
+    bp.type='bandpass';bp.frequency.value=900;bp.Q.value=.6;lf.frequency.value=9;lg.gain.value=.025;lf.connect(lg).connect(g.gain);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.06,t+.2);g.gain.linearRampToValueAtTime(.045,t+.7);g.gain.linearRampToValueAtTime(0,t+D+.15);
+    s.connect(bp).connect(g).connect(this.sfx);s.start(t);s.stop(t+D+.2);lf.start(t);lf.stop(t+D+.2)},
   win(){if(!this.sfxOn||!this.init())return;const t=this.AC.currentTime;[3,4,5,6,7,8,9,10].forEach((n,k)=>this.play(t+k*.13,this.MEL[n],.36,this.sfx,{dur:3,bright:.65,slide:k===7?2:0}))}
 };
 
@@ -1034,9 +1051,8 @@ function pick(i){
   startTimer();
   if(sel===i){SND.tick(.6);haptic('light');e.classList.remove('sel');sel=null;return}
   if(sel!==null&&key(faces[sel])===key(faces[i])){
-    SND.match();haptic('success');
     const a=sel;alive[a]=alive[i]=false;
-    hist.push([a,i]);sel=null;countPlay();flyPair(a,i);
+    hist.push([a,i]);sel=null;countPlay();const hitMs=flyPair(a,i);SND.match(hitMs/1000);haptic('success');
     update();saveGame();return}
   SND.tick();haptic('light');
   if(sel!==null)els[sel].classList.remove('sel');
@@ -1045,24 +1061,34 @@ function pick(i){
 
 // Matched pairs glide together, flash, then lift away
 const REDUCE=matchMedia('(prefers-reduced-motion: reduce)');
+// A matched pair: both tiles lift, swing together and meet edge to edge, knock with a small recoil and a flash,
+// then are lifted away. Returns the moment of contact (ms) so the clack can land exactly on it.
 function flyPair(a,b){
   const pos=k=>[parseFloat(els[k].style.left),parseFloat(els[k].style.top)];
-  const [ax,ay]=pos(a),[bx,by]=pos(b),mx=(ax+bx)/2,my=(ay+by)/2,left=ax<=bx?a:b;
-  const dur=REDUCE.matches?160:520;
-  [a,b].forEach((k,n)=>{const e=els[k],[x,y]=pos(k),dx=mx-x+(k===left?-13:13),dy=my-y;
+  const W=els[a].offsetWidth||46,H=els[a].offsetHeight||62;
+  const [ax,ay]=pos(a),[bx,by]=pos(b),mx=(ax+bx)/2,my=(ay+by)/2,left=ax<bx||(ax===bx&&ay<=by)?a:b;
+  const far=Math.hypot(ax-bx,ay-by),dur=REDUCE.matches?180:Math.round(560+Math.min(far,700)*.32),hit=REDUCE.matches?0:Math.round(dur*.46);
+  [a,b].forEach((k,n)=>{const e=els[k],[x,y]=pos(k),L=k===left,sg=L?-1:1,half=W/2+W*.06+2,dx=mx+(L?-half:half)-x,dy=my-y,up=-14,rot=sg*-5;
     e.classList.remove('sel');e.classList.add('go');e.style.zIndex=200000+n;
     e._anim?.cancel();
     e._anim=e.animate(REDUCE.matches?[{opacity:1},{opacity:0}]:[
-      {transform:'translate(-2px,-5px) scale(1.04)',opacity:1},
-      {transform:`translate(${dx}px,${dy-8}px) scale(1.08)`,opacity:1,offset:.55},
-      {transform:`translate(${dx}px,${dy-8}px) scale(1.08)`,opacity:1,filter:'brightness(1.25)',offset:.68},
-      {transform:`translate(${dx}px,${dy-34}px) scale(.5)`,opacity:0}],{duration:dur,easing:'cubic-bezier(.45,0,.2,1)',fill:'forwards'});
+      {transform:'translate(-2px,-5px) scale(1.04) rotate(0deg)',opacity:1,easing:'cubic-bezier(.3,0,.2,1)'},
+      {transform:`translate(${dx*.12-2}px,${dy*.12+up}px) scale(1.12) rotate(${rot*.4}deg)`,opacity:1,offset:.16,easing:'cubic-bezier(.55,0,.9,.4)'},
+      {transform:`translate(${dx}px,${dy+up}px) scale(1.12) rotate(${rot}deg)`,opacity:1,offset:.46,easing:'cubic-bezier(.1,.6,.3,1)'},
+      {transform:`translate(${dx-sg*3}px,${dy+up}px) scale(1.1,1.13) rotate(${-rot*.3}deg)`,filter:'brightness(1.35)',opacity:1,offset:.53,easing:'ease-in-out'},
+      {transform:`translate(${dx}px,${dy+up}px) scale(1.12) rotate(0deg)`,filter:'brightness(1.12)',opacity:1,offset:.64,easing:'cubic-bezier(.5,0,.8,.5)'},
+      {transform:`translate(${dx+sg*6}px,${dy+up-70}px) scale(.62) rotate(${-rot*1.6}deg)`,filter:'brightness(1)',opacity:0}],{duration:dur,fill:'forwards'});
     e._t=setTimeout(()=>{if(!alive[k]){e.classList.add('off');e._anim?.cancel();e._anim=null;e.style.zIndex=e.dataset.z}},dur+20)});
-  if(REDUCE.matches)return;
-  const bd=$('board'),cx=mx+23,cy=my+23;
-  setTimeout(()=>{for(let n=0;n<10;n++){const s=document.createElement('div'),ang=n/10*Math.PI*2+Math.random()*.4,d=34+Math.random()*26;
-    s.className='spark';s.style.left=cx-5+'px';s.style.top=cy-5+'px';bd.appendChild(s);
-    s.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.cos(ang)*d}px,${Math.sin(ang)*d}px) scale(.2)`,opacity:0}],{duration:460,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>s.remove()}},dur*.55)}
+  if(REDUCE.matches)return 0;
+  const bd=$('board'),cx=mx+W/2,cy=my+H/2-14;
+  setTimeout(()=>{
+    const r=document.createElement('div');r.className='ring';r.style.left=cx-40+'px';r.style.top=cy-40+'px';bd.appendChild(r);
+    r.animate([{transform:'scale(.25)',opacity:.95},{transform:'scale(1.7)',opacity:0}],{duration:520,easing:'cubic-bezier(.15,.7,.3,1)'}).onfinish=()=>r.remove();
+    for(let n=0;n<14;n++){const s=document.createElement('div'),ang=-Math.PI/2+(Math.random()-.5)*Math.PI*1.7,d=26+Math.random()*44,sz=3+Math.random()*5;
+      s.className='spark';s.style.width=s.style.height=sz+'px';s.style.left=cx-sz/2+(Math.random()-.5)*10+'px';s.style.top=cy-sz/2+'px';bd.appendChild(s);
+      s.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.cos(ang)*d}px,${Math.sin(ang)*d*.8-8}px) scale(.9)`,opacity:.9,offset:.55},{transform:`translate(${Math.cos(ang)*d*1.15}px,${Math.sin(ang)*d*.8+14}px) scale(.3)`,opacity:0}],
+        {duration:560+Math.random()*260,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>s.remove()}},hit);
+  return hit}
 
 // Prefer pointer events for lower latency on iOS; fall back to click
 const boardEl=$('board');

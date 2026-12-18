@@ -4,7 +4,8 @@ A single-file mahjong solitaire game: match free pairs of tiles to clear the boa
 
 - Daily puzzle with streaks, random deals (every deal is solvable), or Zen: no clock and no records, slower music, gentle auto-reshuffles and endless fresh deals
 - Records page: games played and cleared, win rate, day streaks, a daily calendar, best and average times per layout, and a chart of your recent times
-- Real tile sounds: varied ivory clacks, a wooden knock when a pair clears, and a clatter when you shuffle
+- Realistic tile sounds modelled on how real tiles ring when struck: a soft tap on the cloth when you pick a tile, a hard ivory clack timed to the moment a matched pair knocks together, and a tumbling clatter when you shuffle
+- Matched pairs lift off the table, swing together and knock edge to edge with a flash, a ripple of light and gold dust, then are lifted away
 - Install it as an app (Add to Home Screen) and it plays offline, with its own icon and a launch splash (including iPhone and iPad launch screens)
 - 14 collectible seals (first clear, streaks, speed, every layout, night owl and more), stamped onto the win scroll when earned
 - Seven layouts: Garden (36, quick), Spider (52), Fortress (64), Tower (82, made for phones), Dragon (114), Pyramid (130) and Turtle (144), chosen from a picker with an outline of each
