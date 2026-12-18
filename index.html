@@ -482,6 +482,12 @@ background-position:left var(--so) top var(--so),right var(--so) top var(--so),l
 var(--R) calc(var(--rim)*.33),calc(var(--rim)*.33) var(--R),
 var(--R) 0,var(--R) 100%,0 var(--R),100% var(--R),0 0,100% 0,0 100%,100% 100%}
 #stage{position:relative;touch-action:manipulation}
+/* matched pairs are laid in a neat row along the bottom of the cloth, each pair stacked, the row tightening as it grows */
+#tray{--trk:.6;position:relative;height:calc(67px*var(--trk) + 8px);margin-top:12px;pointer-events:none}
+#trayIn{position:absolute;left:0;top:0;width:calc(100%/var(--trk));transform-origin:0 0;transform:scale(var(--trk))}
+#trayIn .t{--lz:0;cursor:default;transition:left .35s cubic-bezier(.3,.7,.3,1)}
+#trayIn .t.wait{visibility:hidden}
+#trayIn .t+.t{}
 #board{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 /* A tile is a face layer on a coloured backing, lit from the top left: bevel, stacked edge layers, then contact and ambient shadows */
 .t{position:absolute;width:46px;height:62px;border-radius:7px;background:var(--grain),var(--face);background-size:120px 120px,100% 100%;cursor:pointer;padding:2px;
@@ -489,7 +495,8 @@ var(--R) 0,var(--R) 100%,0 var(--R),100% var(--R),0 0,100% 0,0 100%,100% 100%}
 --edges:.5px .5px 0 var(--e1),1px 1px 0 var(--e1),1.5px 1.5px 0 var(--e2),2px 2px 0 var(--e2),2.4px 2.4px 0 var(--seam,rgba(40,28,10,.55)),2.8px 2.8px 0 var(--tb1),3.3px 3.3px 0 var(--tb1),3.8px 3.8px 0 var(--tb2),4.3px 4.3px 0 var(--tb2),4.8px 4.8px 0 var(--tb3),5.2px 5.2px .4px var(--tb3);
 /* A gently domed face: lit rim at the top left, soft falloff toward the bottom right */
 --dome:inset 2px 2px 3px rgba(255,255,255,.32),inset -2.5px -3px 6px rgba(60,40,10,.1);
---shade:5.6px 6.4px 1.5px rgba(0,0,0,.34),8px 11px 8px rgba(0,0,0,.2),13px 20px 24px rgba(0,0,0,.16);
+/* the lamp's shadow: a tile higher in the stack throws a longer, softer shadow across the tiles below it */
+--shade:calc(5.6px + var(--lz,0)*.9px) calc(6.4px + var(--lz,0)*1.1px) calc(1.5px + var(--lz,0)*.7px) rgba(0,0,0,calc(.34 - var(--lz,0)*.025)),calc(8px + var(--lz,0)*2px) calc(11px + var(--lz,0)*2.8px) calc(8px + var(--lz,0)*3px) rgba(0,0,0,.2),calc(13px + var(--lz,0)*3px) calc(20px + var(--lz,0)*4.5px) calc(24px + var(--lz,0)*6px) rgba(0,0,0,calc(.16 - var(--lz,0)*.012));
 box-shadow:var(--bevel),var(--dome),var(--edges),var(--shade),var(--glow);
 transition:transform .12s ease,filter .18s,box-shadow .12s;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .t::before,.t::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none}
@@ -513,10 +520,11 @@ transition:transform .12s ease,filter .18s,box-shadow .12s;touch-action:manipula
 main{padding:8px 6px calc(96px + var(--safe-bottom))}
 .mat{--rim:10px;--R:18px;--sd:7px;padding:8px 3px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.5),inset 0 6px 10px -4px rgba(0,0,0,.55),inset 5px 0 9px -6px rgba(0,0,0,.4),0 0 0 1px rgba(0,0,0,.55),0 2px 2px rgba(0,0,0,.3),0 6px 14px rgba(0,0,0,.4)}
 .t{border-radius:6px}
+#tray{--trk:.42;margin-top:6px}
 }
 </style>
 <main>
-<div class="mat" id="mat"><div id="stage"><div id="board"></div></div></div>
+<div class="mat" id="mat"><div id="stage"><div id="board"></div></div><div id="tray" aria-hidden="true"><div id="trayIn"></div></div></div>
 <p class="note" id="note">Match two identical free tiles. A tile is free when nothing sits on it and its left or right side is open.</p>
 </main>
 
@@ -542,7 +550,7 @@ main{padding:8px 6px calc(96px + var(--safe-bottom))}
 }
 </style>
 <div id="win" role="dialog" aria-modal="true" aria-labelledby="wh">
-<div class="card">
+<div class="card"><i class="cord" aria-hidden="true"></i>
 <b>和</b>
 <h2 id="wh">Cleared</h2>
 <div class="big" id="wt">0:00</div>
@@ -598,6 +606,94 @@ box-shadow:inset 0 -1px 0 rgba(0,0,0,.06),1px 1px 0 #e1d3b0,2px 2px 0 var(--tb1)
 #win .chip.gold strong{color:#82211a}
 #win .card p{color:#6a5438}
 @media (max-width:699px){#win .card{margin:18px 0;padding:26px 20px 22px}#win .big{font-size:46px}#win .card b{width:58px;height:58px;font-size:36px}}
+/* ---- Settings: a black lacquer cabinet. Rosewood shows faintly through the deep lacquer, which catches a soft window
+   reflection; the side rail carries brass hinges; switches are brass knobs in wooden slots, sliders brass knobs in a groove ---- */
+#opts.drawer{background:linear-gradient(104deg,rgba(255,240,220,0) 28%,rgba(255,240,220,.05) 38%,rgba(255,240,220,.015) 46%,rgba(255,240,220,0) 54%),
+radial-gradient(ellipse 120% 50% at 30% 0%,rgba(255,228,195,.1),rgba(255,228,195,0) 62%),radial-gradient(ellipse 140% 60% at 60% 100%,rgba(0,0,0,.35),rgba(0,0,0,0) 70%),
+linear-gradient(rgba(16,9,6,.86),rgba(11,6,4,.9)),var(--wood),#2a140b;background-size:100% 100%,100% 100%,100% 100%,100% 100%,360px 360px,100% 100%}
+.drawer::after{--hinge:linear-gradient(90deg,#7c5318,#f2d384 30%,#fff2c4 42%,#c69236 62%,#7c5318);
+background:repeating-linear-gradient(180deg,rgba(60,35,5,.55) 0 1px,rgba(255,240,200,.35) 1px 2px,rgba(0,0,0,0) 2px 9px) center 20px/10px 36px no-repeat,var(--hinge) center 20px/10px 36px no-repeat,
+repeating-linear-gradient(180deg,rgba(60,35,5,.55) 0 1px,rgba(255,240,200,.35) 1px 2px,rgba(0,0,0,0) 2px 9px) center calc(100% - 20px)/10px 36px no-repeat,var(--hinge) center calc(100% - 20px)/10px 36px no-repeat,
+linear-gradient(90deg,rgba(0,0,0,.35),rgba(255,226,190,.16) 40%,rgba(0,0,0,0) 60%,rgba(0,0,0,.4)),var(--woodv) 0 0/360px 360px,linear-gradient(90deg,#4a2211,#7e3e22 45%,#5a2914)}
+.drawer .switch{width:54px;height:30px;border:1px solid #c69236;background:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.25) 60%,rgba(0,0,0,.4)),var(--wood),#3a1a0c;background-size:100% 100%,360px 360px;
+box-shadow:inset 0 3px 5px rgba(0,0,0,.7),inset 0 -1px 0 rgba(255,220,170,.12),0 0 0 1px rgba(60,35,5,.8),0 1px 0 1px rgba(255,236,180,.18)}
+.drawer .switch:checked,.drawer .switch[aria-pressed=true]{border-color:#e3b25a;background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,0) 55%,rgba(0,0,0,.25)),var(--ink-tex),linear-gradient(180deg,#8e261e,#b3322a 60%,#9c2a22);background-size:100% 100%,90px 90px,100% 100%}
+.drawer .switch::after{top:2px;left:2px;width:24px;height:24px;
+background:repeating-radial-gradient(circle at 50% 50%,rgba(255,255,255,0) 0,rgba(255,255,255,.08) 1px,rgba(0,0,0,0) 2px,rgba(0,0,0,.05) 3px),radial-gradient(circle at 36% 28%,#fff6d0 0,#f2d384 24%,#c99436 58%,#8a5c1c 85%,#5a3a10 100%);
+box-shadow:inset 0 0 0 1px rgba(90,58,16,.6),inset 0 1px 1px rgba(255,250,220,.7),0 2px 2px rgba(0,0,0,.55),0 4px 6px rgba(0,0,0,.35)}
+.drawer .switch:checked::after,.drawer .switch[aria-pressed=true]::after{transform:translateX(24px)}
+.drawer input[type=range]{-webkit-appearance:none;appearance:none;background:none;height:30px;cursor:pointer}
+.drawer input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(180deg,rgba(0,0,0,.65),rgba(0,0,0,.3)),var(--wood),#3a1a0c;box-shadow:inset 0 2px 3px rgba(0,0,0,.7),0 1px 0 rgba(255,220,170,.14),0 0 0 1px rgba(198,146,54,.55)}
+.drawer input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:#2a1208;box-shadow:inset 0 2px 3px rgba(0,0,0,.7),0 1px 0 rgba(255,220,170,.14),0 0 0 1px rgba(198,146,54,.55)}
+.drawer input[type=range]::-moz-range-progress{height:8px;border-radius:4px;background:linear-gradient(180deg,#8e261e,#b3322a)}
+.drawer input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-7px;border-radius:50%;border:0;
+background:repeating-radial-gradient(circle at 50% 50%,rgba(255,255,255,0) 0,rgba(255,255,255,.08) 1px,rgba(0,0,0,0) 2px,rgba(0,0,0,.05) 3px),radial-gradient(circle at 36% 28%,#fff6d0 0,#f2d384 24%,#c99436 58%,#8a5c1c 85%,#5a3a10 100%);
+box-shadow:inset 0 0 0 1px rgba(90,58,16,.6),inset 0 1px 1px rgba(255,250,220,.7),0 2px 2px rgba(0,0,0,.55),0 4px 6px rgba(0,0,0,.35)}
+.drawer input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;border:0;background:radial-gradient(circle at 36% 28%,#fff6d0 0,#f2d384 24%,#c99436 58%,#8a5c1c 85%,#5a3a10 100%);box-shadow:inset 0 0 0 1px rgba(90,58,16,.6),0 2px 2px rgba(0,0,0,.55),0 4px 6px rgba(0,0,0,.35)}
+.drawer select{box-shadow:inset 0 1px 0 rgba(255,225,185,.25),inset 0 0 0 2px #3c1b0c,inset 0 0 0 3px #c69236,inset 0 0 0 4px rgba(0,0,0,.3),0 1px 0 #2b1207,0 2px 0 #1e0c05,0 3px 6px rgba(0,0,0,.45)}
+/* swatches and layout cards sit in little recessed wells, like compartments in a box */
+#opts .sw button,#opts .lgrid button{background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,.18)),var(--wood),#2a140b;background-size:100% 100%,360px 360px,100% 100%;border:1px solid rgba(201,151,60,.3);
+box-shadow:inset 0 3px 6px rgba(0,0,0,.6),inset 0 -1px 0 rgba(255,220,170,.08),0 1px 0 rgba(255,222,185,.1)}
+#opts .sw button[aria-pressed=true],#opts .lgrid button[aria-pressed=true]{border-color:#e3b25a;background:linear-gradient(180deg,rgba(232,184,74,.16),rgba(0,0,0,.2)),var(--wood),#3a1a0c;background-size:100% 100%,360px 360px,100% 100%;
+box-shadow:inset 0 3px 6px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,236,180,.25),0 0 0 2px rgba(179,50,42,.85),0 0 0 3.5px rgba(232,184,74,.5)}
+.drawer .dseal,.recbtn .dseal{background:var(--ink-tex),radial-gradient(circle at 30% 25%,rgba(255,255,255,.16),rgba(255,255,255,0) 45%),#b3322a;background-size:70px 70px,100% 100%,100% 100%}
+
+/* ---- Records: a thread-bound ledger of rice paper. Indigo cloth spine with white stitching, entries in ink,
+   headings in vermilion, earned seals pressed in red wax, the ones still to earn a blind impression in the paper ---- */
+#rec.drawer{color:#3a2a1c;background:radial-gradient(ellipse 90% 50% at 40% 0%,rgba(255,255,255,.4),rgba(255,255,255,0) 70%),radial-gradient(ellipse 120% 80% at 50% 110%,rgba(150,110,50,.16),rgba(0,0,0,0) 60%),var(--rice),var(--paper),linear-gradient(180deg,#f7ecd2,#efdfba);
+background-size:100% 100%,100% 100%,300px 300px,240px 240px,100% 100%;box-shadow:inset 10px 0 14px -8px rgba(80,50,20,.35),0 0 50px rgba(0,0,0,.5)}
+#rec.drawer::after{background:radial-gradient(circle,#f6f1e4 0 1.4px,rgba(0,0,0,.5) 1.6px 2.2px,transparent 2.6px) center 0/12px 64px repeat-y,
+linear-gradient(90deg,transparent 5.3px,rgba(246,241,228,.92) 5.3px 6.7px,transparent 6.7px) center 0/12px 64px repeat-y,
+linear-gradient(90deg,rgba(0,0,0,.35),rgba(255,255,255,.08) 40%,rgba(0,0,0,.3)),var(--paper),#1f2d4a;background-size:12px 64px,12px 64px,100% 100%,240px 240px,100% 100%;box-shadow:inset -1px 0 0 rgba(0,0,0,.45)}
+@media (max-width:699px){#rec.drawer::after{background:radial-gradient(circle,#f6f1e4 0 1.4px,rgba(0,0,0,.5) 1.6px 2.2px,transparent 2.6px) 0 center/64px 12px repeat-x,
+linear-gradient(180deg,transparent 5.3px,rgba(246,241,228,.92) 5.3px 6.7px,transparent 6.7px) 0 center/64px 12px repeat-x,linear-gradient(180deg,rgba(255,255,255,.1),rgba(0,0,0,.35)),var(--paper),#1f2d4a;background-size:64px 12px,64px 12px,100% 100%,240px 240px,100% 100%}
+#rec.drawer{box-shadow:inset 0 10px 14px -8px rgba(80,50,20,.35),0 0 50px rgba(0,0,0,.5)}}
+#rec .dh h2{color:#2a1a10;background:none;-webkit-text-fill-color:#2a1a10}
+#rec .dbody h3{color:#a8452f}
+#rec .dbody h3::before{color:#fbefd8;background:var(--ink-tex),#b3322a;background-size:60px 60px,100%;box-shadow:inset 0 0 0 1.5px #b3322a,inset 0 0 0 2.2px rgba(251,239,216,.7);border-radius:4px}
+#rec .dbody section{background:linear-gradient(90deg,rgba(168,69,47,0),rgba(168,69,47,.55) 12%,rgba(168,69,47,.55) 88%,rgba(168,69,47,0)) 0 6px/100% 1px no-repeat,linear-gradient(90deg,rgba(168,69,47,0),rgba(168,69,47,.35) 12%,rgba(168,69,47,.35) 88%,rgba(168,69,47,0)) 0 9px/100% 1px no-repeat}
+#rec .dbody section:first-child{background:none}
+#rec .ib{}
+#rec .rtab thead th{color:#8a6a48}#rec .rtab tbody th{color:#2a1a10}#rec .rtab td{color:#4a3826}
+#rec .rtab th,#rec .rtab td{border-bottom:1px solid rgba(168,69,47,.22)}
+#rec .rnote,#rec .cnt,#rec .calkey{color:#8a6a48}
+#rec .cal i,#rec .calkey i{background:rgba(120,80,40,.06);box-shadow:inset 0 0 0 1px rgba(120,80,40,.18)}
+#rec .cal i.cal-f{background:none;box-shadow:none}
+#rec .cal i.cal-1,#rec .calkey i.cal-1{background:rgba(42,26,16,.72);box-shadow:inset 0 0 0 1px rgba(42,26,16,.4)}
+#rec .cal i.cal-2,#rec .calkey i.cal-2{background:var(--ink-tex),#b3322a;background-size:40px 40px,100%;box-shadow:inset 0 0 0 1px rgba(120,20,10,.4)}
+#rec .chart .gl{stroke:rgba(120,80,40,.15)}#rec .chart .base{stroke:rgba(42,26,16,.5)}#rec .chart .ax{fill:#8a6a48}
+#rec .chart .bl{fill:#2a1a10;stroke:#f5e9cc}#rec .chart .b{fill:#3a2a20;opacity:.82}#rec .chart .b.best{fill:#b3322a;opacity:1}#rec .chart .bref{stroke:#b3322a}
+#rec .chart .bar.hov .b,#rec .chart .bar:focus-visible .b{fill:#a8452f}
+#rec .sl{border:0;color:#8a6a48;background:none}
+#rec .sl b{color:rgba(150,110,60,.3);background:none;box-shadow:inset 1px 1px 2px rgba(120,80,40,.28),inset -1px -1px 1px rgba(255,255,255,.7),0 1px 0 rgba(255,255,255,.6)}
+#rec .sl strong{color:#6a5438}
+#rec .sl.on{background:none;border:0;color:#6a5438}
+#rec .sl.on b{color:#f6dcc8;background:var(--ink-tex),radial-gradient(circle at 32% 26%,rgba(255,220,200,.4),rgba(255,220,200,0) 42%),radial-gradient(circle at 70% 78%,rgba(60,0,0,.35),rgba(0,0,0,0) 55%),#a8281f;background-size:60px 60px,100% 100%,100% 100%,100%;
+border-radius:46% 52% 48% 54%/52% 46% 54% 48%;text-shadow:0 -1px 0 rgba(80,0,0,.55),0 1px 0 rgba(255,200,180,.35);
+box-shadow:inset 0 2px 2px rgba(255,200,180,.35),inset 0 -3px 4px rgba(60,0,0,.45),inset 0 0 0 3px rgba(150,28,20,.6),0 1px 0 #7a1a12,0 2px 0 #6a140e,0 3px 5px rgba(60,10,0,.4)}
+#rec .sl.on strong{color:#2a1a10}
+#rec .chip{box-shadow:inset 0 -1px 0 rgba(0,0,0,.06),1px 1px 0 #e1d3b0,2px 2px 0 var(--tb1),3px 3px 0 var(--tb2),3px 5px 8px rgba(80,50,20,.25)}
+
+/* ---- Win scroll: rice paper with long fibres mounted on red silk brocade with a gold thread edge, turned rosewood
+   rods with brass finials, a hanging cord, shadows where the paper meets the rods, and a seal stamped so the paper shows through ---- */
+#win .card{border:9px solid transparent;border-radius:2px;padding:24px 20px 20px;
+background:radial-gradient(ellipse 90% 60% at 50% 30%,rgba(255,255,255,.35),rgba(255,255,255,0) 70%) padding-box,linear-gradient(180deg,rgba(80,40,10,.22),rgba(80,40,10,0) 14px,rgba(80,40,10,0) calc(100% - 14px),rgba(80,40,10,.22)) padding-box,
+var(--rice) padding-box,var(--paper) padding-box,linear-gradient(180deg,#fbf3df,#f1e2bf) padding-box,
+linear-gradient(90deg,rgba(0,0,0,.25),rgba(255,230,200,.12) 30%,rgba(0,0,0,0) 60%,rgba(0,0,0,.25)) border-box,var(--brocade) border-box,#8e2a20 border-box;
+background-size:100% 100%,100% 100%,300px 300px,240px 240px,100% 100%,100% 100%,22px 22px,100% 100%;
+box-shadow:inset 0 0 0 1px #e2b65a,inset 0 0 0 2px rgba(120,40,20,.35),0 0 0 1px #e2b65a,0 0 0 2px rgba(90,20,10,.6),0 18px 50px rgba(0,0,0,.55),0 4px 10px rgba(0,0,0,.35)}
+#win .card::before,#win .card::after{left:-28px;right:-28px;inset-inline:-28px;height:20px;border-radius:10px;
+background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,250,220,.7),rgba(255,250,220,0) 60%) left 3px top 3px/8px 6px no-repeat,radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,250,220,.7),rgba(255,250,220,0) 60%) right 9px top 3px/8px 6px no-repeat,
+repeating-linear-gradient(90deg,rgba(60,35,5,.5) 0 1px,rgba(0,0,0,0) 1px 5px) left 0 top 0/20px 100% no-repeat,repeating-linear-gradient(90deg,rgba(60,35,5,.5) 0 1px,rgba(0,0,0,0) 1px 5px) right 0 top 0/20px 100% no-repeat,
+linear-gradient(180deg,#5a3a10,#fff2c4 22%,#f0cf7a 38%,#c69236 62%,#7c5318 85%,#4a2d08) left 0 top 0/20px 100% no-repeat,linear-gradient(180deg,#5a3a10,#fff2c4 22%,#f0cf7a 38%,#c69236 62%,#7c5318 85%,#4a2d08) right 0 top 0/20px 100% no-repeat,
+linear-gradient(180deg,rgba(0,0,0,.5),rgba(255,226,190,.42) 22%,rgba(255,226,190,.1) 38%,rgba(0,0,0,0) 55%,rgba(0,0,0,.45) 88%,rgba(0,0,0,.6)),var(--wood) 0 0/360px 360px,#6a321b;
+box-shadow:0 5px 6px rgba(0,0,0,.45),0 10px 18px rgba(0,0,0,.3)}
+#win .card::before{top:-19px}#win .card::after{bottom:-19px}
+#win .cord{position:absolute;left:50%;top:-58px;width:120px;height:46px;margin-left:-60px;pointer-events:none;
+background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 46'%3E%3Cpath d='M8 45 Q30 20 60 4 Q90 20 112 45' fill='none' stroke='%23000' stroke-opacity='.35' stroke-width='3.4' transform='translate(1 1.5)'/%3E%3Cpath d='M8 45 Q30 20 60 4 Q90 20 112 45' fill='none' stroke='%23c9963c' stroke-width='3'/%3E%3Cpath d='M8 45 Q30 20 60 4 Q90 20 112 45' fill='none' stroke='%23fbe7a8' stroke-width='1' stroke-dasharray='2 3' opacity='.8'/%3E%3Ccircle cx='60' cy='5' r='4' fill='%23c69236' stroke='%235a3a10'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+#win .card b{background:var(--ink-tex),radial-gradient(circle at 30% 25%,rgba(255,255,255,.12),rgba(255,255,255,0) 45%),#b3322a;background-size:80px 80px,100% 100%,100%;mix-blend-mode:multiply;color:#fff;
+box-shadow:inset 0 0 0 3px #b3322a,inset 0 0 0 4.5px #fff;opacity:.94}
+#win .ns b{background:var(--ink-tex),#b3322a;background-size:60px 60px,100%;mix-blend-mode:multiply;color:#fff;box-shadow:inset 0 0 0 2px #b3322a,inset 0 0 0 3px #fff}
 .spark{position:absolute;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6d0,#f2c95a 45%,#c9902c);box-shadow:0 0 6px rgba(255,210,110,.8);pointer-events:none;z-index:200010}
 .ring{position:absolute;width:80px;height:80px;border-radius:50%;pointer-events:none;z-index:200009;border:2px solid rgba(255,224,140,.9);box-shadow:0 0 18px rgba(255,210,110,.55),inset 0 0 14px rgba(255,230,160,.45)}
 </style>
@@ -938,6 +1034,9 @@ const SND={AC:null,musicOn:false,sfxOn:true,vol:.6,timer:null,bufs:{},pos:0,next
   hit(kind,t,v=1,rate=1,pan=0){const c=this.AC;if(!this.B)this.bank(c);const L=this.B[kind],s=c.createBufferSource(),g=c.createGain(),pn=c.createStereoPanner();
     s.buffer=L[Math.floor(Math.random()*L.length)];s.playbackRate.value=rate*(.95+Math.random()*.1);g.gain.value=v;pn.pan.value=pan;s.connect(g).connect(pn).connect(this.sfx);s.start(t)},
   tick(v=1){if(!this.sfxOn||!this.init())return;this.hit('tap',this.AC.currentTime+.003,.42*v,1,(Math.random()-.5)*.3)},
+  // tiles being set down one after another while a deal is built
+  deal(times){if(!this.sfxOn||!this.init())return;const t0=this.AC.currentTime+.02;
+    times.forEach((o,n)=>this.hit(n%4?'tap':'clack',t0+o,(n%4?.2:.12)*(.8+Math.random()*.4),.92+Math.random()*.16,(Math.random()-.5)*.5))},
   // A matched pair: the two tiles meet in the air (delay = when they touch on screen) with a hard ivory clack,
   // then a faint note from the current song's scale as they lift away
   match(delay=0){if(!this.sfxOn||!this.init())return;const t=this.AC.currentTime+delay,i=6+Math.floor(Math.random()*3);
@@ -993,7 +1092,7 @@ function newGame(fresh){
   $('tm').textContent=fmt(Math.floor(elapsed/1000));
   $('sub').textContent=mode==='daily'?`Daily · ${new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}`:mode==='zen'?'Zen · endless deals':'Random deal';
   const prev=mode==='daily'?store.get('daily:'+seedTxt):null;
-  build();update();
+  dealAnim=!resume;build();update();
   if(resume&&(elapsed>=1000||hist.length||!alive.every(Boolean))){note(`Welcome back. Picked up where you left off at <b>${fmt(Math.floor(elapsed/1000))}</b>.`,4500);return}
   const msg=(prev?`You cleared today's ${layout} in <b>${fmt(prev)}</b>. Replays don't change your best.`:(['turtle','dragon'].includes(layout)&&innerWidth<700)?'Tip: try <b>Tower</b>, <b>Pyramid</b> or <b>Garden</b> in Settings for bigger tiles on a phone.':'Match two identical free tiles. A tile is free when nothing sits on it and its left or right side is open.');
   if(innerWidth>=700||!msg.startsWith('Match two'))note(msg,prev?6000:4500);else $('note').classList.remove('show');
@@ -1002,8 +1101,43 @@ function newGame(fresh){
 function build(){
   const bd=$('board');const maxL=Math.max(...S.map(s=>s.l)),maxX=Math.max(...S.map(s=>s.x)),maxY=Math.max(...S.map(s=>s.y));
   bd.style.width=((maxX+2)*UX+maxL*LO+10)+'px';bd.style.height=((maxY+2)*UY+maxL*LO+12)+'px';
-  bd.innerHTML=S.map((s,i)=>`<div class="t${alive[i]?'':' off'}" data-i="${i}" role="button" aria-label="${NAME(faces[i])}" style="left:${s.x*UX+(maxL-s.l)*LO}px;top:${s.y*UY+(maxL-s.l)*LO}px;z-index:${s.l*10000+s.y*100+s.x}" data-z="${s.l*10000+s.y*100+s.x}">${FACE[faces[i]]}</div>`).join('');
-  els=[...bd.children];fit()}
+  bd.innerHTML=S.map((s,i)=>`<div class="t${alive[i]?'':' off'}" data-i="${i}" role="button" aria-label="${NAME(faces[i])}" style="--lz:${s.l};left:${s.x*UX+(maxL-s.l)*LO}px;top:${s.y*UY+(maxL-s.l)*LO}px;z-index:${s.l*10000+s.y*100+s.x}" data-z="${s.l*10000+s.y*100+s.x}">${FACE[faces[i]]}</div>`).join('');
+  els=[...bd.children];fit();trayBuild();if(dealAnim){dealAnim=false;dealIn()}}
+
+// ---- The discard tray ----
+let tray=[],dealAnim=false;
+const TRW=46,TRH=62,TRO=5;// tile size and the lift of the top tile of a pair
+function trayTile(f){const d=document.createElement('div');d.className='t';d.innerHTML=FACE[f];return d}
+function trayLay(){const box=$('trayIn'),w=box.offsetWidth||600,n=tray.length,pw=TRW+TRO,gap=6;
+  let step=pw+gap;if(n>1&&n*step-gap>w)step=Math.max(2,(w-pw)/(n-1));
+  const tot=n?(n-1)*step+pw:0,x0=Math.max(0,(w-tot)/2);
+  tray.forEach((p,k)=>{const x=x0+k*step;p.els[0].style.left=x+TRO+'px';p.els[0].style.top=TRO+'px';p.els[1].style.left=x+'px';p.els[1].style.top='0px';
+    p.els[0].style.zIndex=k*2;p.els[1].style.zIndex=k*2+1})}
+function trayPush(a,b){const box=$('trayIn'),p={p:[a,b],els:[trayTile(faces[a]),trayTile(faces[b])]};p.els.forEach(e=>{e.style.transition='none';box.appendChild(e)});
+  tray.push(p);trayLay();p.els.forEach(e=>{void e.offsetWidth;e.style.transition=''});return p}
+function trayBuild(){const box=$('trayIn');box.innerHTML='';tray=[];if(!S)return;
+  const inHist=new Set(hist.flat()),loose={};
+  S.forEach((_,i)=>{if(!alive[i]&&!inHist.has(i))(loose[key(faces[i])]=loose[key(faces[i])]||[]).push(i)});
+  const pairs=[];Object.values(loose).forEach(a=>{for(let k=0;k+1<a.length;k+=2)pairs.push([a[k],a[k+1]])});
+  pairs.concat(hist).forEach(([a,b])=>{const p={p:[a,b],els:[trayTile(faces[a]),trayTile(faces[b])]};p.els.forEach(e=>box.appendChild(e));tray.push(p)});trayLay()}
+// where a tile in the board must move, and how much it must shrink, to land exactly on a tray tile
+function toTray(k,tEl){const bd=$('board'),br=bd.getBoundingClientRect(),sc=br.width/parseFloat(bd.style.width),r=tEl.getBoundingClientRect(),
+    x=parseFloat(els[k].style.left),y=parseFloat(els[k].style.top),W=els[k].offsetWidth||46,H=els[k].offsetHeight||62;
+  return {dx:(r.left+r.width/2-br.left)/sc-(x+W/2),dy:(r.top+r.height/2-br.top)/sc-(y+H/2),m:r.width/(W*sc)}}
+
+// ---- A new deal is built up on the cloth layer by layer, each tile set down with a soft click ----
+function dealIn(){if(REDUCE.matches)return;
+  const ord=S.map((s,i)=>i).filter(i=>alive[i]).sort((a,b)=>S[a].l-S[b].l||S[a].y-S[b].y||S[a].x-S[b].x);
+  const byL={};ord.forEach(i=>(byL[S[i].l]=byL[S[i].l]||[]).push(i));
+  const Ls=Object.keys(byL).map(Number).sort((a,b)=>a-b),budget=Math.min(2300,500+ord.length*13);
+  let t=0;const snd=[];
+  Ls.forEach(L=>{const g=byL[L],span=budget*(g.length/ord.length),per=span/g.length;
+    g.forEach((i,n)=>{const d=t+n*per+Math.random()*per*.6,e=els[i];
+      e.animate([{transform:'translate(-3px,-22px) scale(1.07)',opacity:0,filter:'brightness(1.1)'},{transform:'translate(0,1px) scale(.995)',opacity:1,offset:.75,filter:'brightness(1)'},{transform:'none',opacity:1}],
+        {duration:300,delay:d,easing:'cubic-bezier(.35,0,.6,1)',fill:'backwards'});
+      if(!snd.length||d+230-snd[snd.length-1]>55)snd.push(d+230)});
+    t+=span+140});
+  SND.deal(snd.map(x=>x/1000))}
 
 function fit(){
   const bd=$('board'),st=$('stage');
@@ -1016,7 +1150,8 @@ function fit(){
   const barH=narrow?(($('act')?.offsetHeight||70)+14):70;
   const availW=st.clientWidth;
   const mcs=getComputedStyle($('mat')),matPad=(parseFloat(mcs.paddingBottom)||0)+(parseFloat(mcs.borderBottomWidth)||0);
-  const avH=Math.max(220,vh-topY-barH-matPad-4);
+  const trH=($('tray').offsetHeight||0)+(parseFloat(getComputedStyle($('tray')).marginTop)||0);
+  const avH=Math.max(220,vh-topY-barH-matPad-trH-4);
   // Prefer filling width on phones; allow slightly larger scale for Tower
   let s=Math.min(availW/W,avH/H,narrow?1.85:1.6);
   s=Math.max(s,narrow?0.42:0.3);
@@ -1025,6 +1160,7 @@ function fit(){
   bd.style.transform=`scale(${s})`;
   bd.style.left=((availW-W*s)/2)+'px';
   st.style.height=(H*s)+'px';
+  trayLay();
 }
 
 function movesList(){const fr=S.map((_,i)=>i).filter(i=>alive[i]&&free(i,alive));const out=[];
@@ -1104,10 +1240,15 @@ function setPause(on){
 function restart(){
   setPause(false);stopTimer();$('win').classList.remove('on');
   faces=orig.slice();alive=S.map(()=>true);hist=[];sel=null;elapsed=0;hints=0;shuffles=0;done=false;counted=false;
-  $('tm').textContent='0:00';store.set(saveKey(),null);build();update();note('Same deal, fresh start.',3000)}
+  $('tm').textContent='0:00';store.set(saveKey(),null);dealAnim=true;build();update();note('Same deal, fresh start.',3000)}
 
+// Phones that support vibration get a small buzz; on iPhone (which has no vibration API) toggling a hidden switch gives a tap
+const hapSw=(()=>{if(navigator.vibrate||!/iP(hone|ad|od)/.test(navigator.userAgent))return null;const l=document.createElement('label'),i=document.createElement('input');
+  i.type='checkbox';i.setAttribute('switch','');i.id='hapSw';l.htmlFor='hapSw';l.style.cssText=i.style.cssText='position:fixed;left:-99px;top:0;width:1px;height:1px;opacity:0;pointer-events:none';
+  i.tabIndex=-1;l.setAttribute('aria-hidden','true');i.setAttribute('aria-hidden','true');document.body.append(i,l);return l})();
 function haptic(style){
   try{
+    if(hapSw){if(store.get('haptics')!==false){hapSw.click();if(style==='success'||style==='error')setTimeout(()=>hapSw.click(),90)}return}
     if(navigator.vibrate){
       if(style==='light')navigator.vibrate(8);
       else if(style==='medium')navigator.vibrate(18);
@@ -1140,18 +1281,23 @@ function flyPair(a,b){
   const pos=k=>[parseFloat(els[k].style.left),parseFloat(els[k].style.top)];
   const W=els[a].offsetWidth||46,H=els[a].offsetHeight||62;
   const [ax,ay]=pos(a),[bx,by]=pos(b),mx=(ax+bx)/2,my=(ay+by)/2,left=ax<bx||(ax===bx&&ay<=by)?a:b;
-  const far=Math.hypot(ax-bx,ay-by),dur=REDUCE.matches?180:Math.round(560+Math.min(far,700)*.32),hit=REDUCE.matches?0:Math.round(dur*.46);
+  const far=Math.hypot(ax-bx,ay-by),dur0=Math.round(560+Math.min(far,700)*.32),dur=REDUCE.matches?180:Math.round(dur0/.64*.86+120),hit=REDUCE.matches?0:Math.round(dur0*.46);
+  // the pair lands in the tray: the tile on the left goes underneath, its partner on top
+  const tp=trayPush(left,left===a?b:a);tp.els.forEach(e=>e.classList.add('wait'));tp.p=[a,b];
+  const ord=left===a?[0,1]:[1,0],T=[0,1].map(n=>toTray([a,b][n],tp.els[ord[n]]));
+  const q=dur0/dur;
   [a,b].forEach((k,n)=>{const e=els[k],[x,y]=pos(k),L=k===left,sg=L?-1:1,half=W/2+W*.06+2,dx=mx+(L?-half:half)-x,dy=my-y,up=-14,rot=sg*-5;
     e.classList.remove('sel');e.classList.add('go');e.style.zIndex=200000+n;
     e._anim?.cancel();
     e._anim=e.animate(REDUCE.matches?[{opacity:1},{opacity:0}]:[
       {transform:'translate(-2px,-5px) scale(1.04) rotate(0deg)',opacity:1,easing:'cubic-bezier(.3,0,.2,1)'},
-      {transform:`translate(${dx*.12-2}px,${dy*.12+up}px) scale(1.12) rotate(${rot*.4}deg)`,opacity:1,offset:.16,easing:'cubic-bezier(.55,0,.9,.4)'},
-      {transform:`translate(${dx}px,${dy+up}px) scale(1.12) rotate(${rot}deg)`,opacity:1,offset:.46,easing:'cubic-bezier(.1,.6,.3,1)'},
-      {transform:`translate(${dx-sg*3}px,${dy+up}px) scale(1.1,1.13) rotate(${-rot*.3}deg)`,filter:'brightness(1.35)',opacity:1,offset:.53,easing:'ease-in-out'},
-      {transform:`translate(${dx}px,${dy+up}px) scale(1.12) rotate(0deg)`,filter:'brightness(1.12)',opacity:1,offset:.64,easing:'cubic-bezier(.5,0,.8,.5)'},
-      {transform:`translate(${dx+sg*6}px,${dy+up-70}px) scale(.62) rotate(${-rot*1.6}deg)`,filter:'brightness(1)',opacity:0}],{duration:dur,fill:'forwards'});
-    e._t=setTimeout(()=>{if(!alive[k]){e.classList.add('off');e._anim?.cancel();e._anim=null;e.style.zIndex=e.dataset.z}},dur+20)});
+      {transform:`translate(${dx*.12-2}px,${dy*.12+up}px) scale(1.12) rotate(${rot*.4}deg)`,opacity:1,offset:.16*q,easing:'cubic-bezier(.55,0,.9,.4)'},
+      {transform:`translate(${dx}px,${dy+up}px) scale(1.12) rotate(${rot}deg)`,opacity:1,offset:.46*q,easing:'cubic-bezier(.1,.6,.3,1)'},
+      {transform:`translate(${dx-sg*3}px,${dy+up}px) scale(1.1,1.13) rotate(${-rot*.3}deg)`,filter:'brightness(1.35)',opacity:1,offset:.53*q,easing:'ease-in-out'},
+      {transform:`translate(${dx}px,${dy+up}px) scale(1.12) rotate(0deg)`,filter:'brightness(1.12)',opacity:1,offset:.64*q,easing:'cubic-bezier(.45,0,.55,1)'},
+      {transform:`translate(${(dx+T[n].dx)/2}px,${(dy+T[n].dy)/2+up-26}px) scale(${(1.12+T[n].m)/2}) rotate(${-rot*.6}deg)`,filter:'brightness(1)',opacity:1,offset:.8,easing:'cubic-bezier(.4,0,.6,1)'},
+      {transform:`translate(${T[n].dx}px,${T[n].dy}px) scale(${T[n].m}) rotate(0deg)`,filter:'brightness(1)',opacity:1}],{duration:dur,fill:'forwards'});
+    e._t=setTimeout(()=>{if(!alive[k]){e.classList.add('off');e._anim?.cancel();e._anim=null;e.style.zIndex=e.dataset.z;tp.els[n].classList.remove('wait')}},dur+20)});
   if(REDUCE.matches)return 0;
   const bd=$('board'),cx=mx+W/2,cy=my+H/2-14;
   setTimeout(()=>{
@@ -1174,6 +1320,9 @@ function onTilePointer(ev){
   const now=performance.now();
   if(now-lastPickT<80)return;
   lastPickT=now;
+  // the tile rocks slightly under the finger, pressed down on the side that was touched
+  if(!REDUCE.matches&&!paused){const r=t.getBoundingClientRect(),rx=Math.max(-.5,Math.min(.5,(ev.clientX-r.left)/r.width-.5)),ry=Math.max(-.5,Math.min(.5,(ev.clientY-r.top)/r.height-.5));
+    try{t.animate([{transform:'none'},{transform:`perspective(260px) rotateY(${rx*18}deg) rotateX(${-ry*18}deg) translateY(1px) scale(.975)`,offset:.35},{transform:'none'}],{duration:240,easing:'ease-out',composite:'add'})}catch(e){}}
   pick(+t.dataset.i);
   ev.preventDefault();
 }
@@ -1185,7 +1334,18 @@ boardEl.addEventListener('click',ev=>{
   if(t)pick(+t.dataset.i);
 });
 
-function undo(){if(!hist.length||done||paused)return;SND.tick(.7);const p=hist.pop();p.forEach(k=>{const e=els[k];alive[k]=true;clearTimeout(e._t);e._anim?.cancel();e._anim=null;e.style.zIndex=e.dataset.z;e.classList.remove('go','off')});if(sel!==null){els[sel].classList.remove('sel');sel=null}update();saveGame()}
+// Undo lifts the last pair off the tray and carries it back to where it was
+function undo(){if(!hist.length||done||paused)return;SND.tick(.7);const p=hist.pop();
+  const tp=tray.length&&tray[tray.length-1].p.every(k=>p.includes(k))?tray.pop():null;
+  const from=tp&&!tp.els[0].classList.contains('wait')&&!REDUCE.matches?p.map(k=>toTray(k,tp.els[tp.p.indexOf(k)])):null;
+  if(tp)tp.els.forEach(e=>e.remove());
+  p.forEach((k,n)=>{const e=els[k];alive[k]=true;clearTimeout(e._t);e._anim?.cancel();e._anim=null;e.style.zIndex=e.dataset.z;e.classList.remove('go','off');
+    if(from){const f=from[n];e.style.zIndex=200000+n;e.classList.add('go');
+      e._anim=e.animate([{transform:`translate(${f.dx}px,${f.dy}px) scale(${f.m})`},{transform:`translate(${f.dx*.45}px,${f.dy*.45-30}px) scale(1.1) rotate(${n?4:-4}deg)`,offset:.55,easing:'cubic-bezier(.3,0,.5,1)'},{transform:'translate(0,-3px) scale(1.02)',offset:.88},{transform:'none'}],
+        {duration:560+n*60,easing:'cubic-bezier(.3,.6,.4,1)'});
+      e._anim.onfinish=()=>{e._anim=null;e.style.zIndex=e.dataset.z;e.classList.remove('go')};
+      setTimeout(()=>SND.tick(.55),500+n*60)}});
+  trayLay();if(sel!==null){els[sel].classList.remove('sel');sel=null}update();saveGame()}
 // Hints follow the solver's winning line; on a dead end they say how far to undo instead
 function hint(){if(done||paused)return;
   if(ana||!solver){showHint();return}
@@ -1199,7 +1359,17 @@ function showHint(){if(done||paused)return;
   hints++;SND.chime();p.forEach(k=>{els[k].classList.remove('hint');void els[k].offsetWidth;els[k].classList.add('hint')});saveGame()}
 function shuffle(){if(done||paused)return;const idx=S.map((_,i)=>i).filter(i=>alive[i]);if(!idx.length)return;
   const by={};idx.forEach(i=>{(by[key(faces[i])]=by[key(faces[i])]||[]).push(faces[i])});const pairs=[];Object.values(by).forEach(a=>{for(let k=0;k<a.length;k+=2)pairs.push([a[k],a[k+1]])});
-  const fc=deal(idx,pairs,Math.random);if(!fc)return;idx.forEach(i=>{faces[i]=fc[i];els[i].innerHTML=FACE[fc[i]];els[i].setAttribute('aria-label',NAME(fc[i]))});
+  const fc=deal(idx,pairs,Math.random);if(!fc)return;
+  // each tile slides across the cloth from the spot it was in to its new one
+  const old={},src={},used=new Set();idx.forEach(i=>old[i]=faces[i]);
+  idx.forEach(i=>{const j=idx.find(j=>!used.has(j)&&old[j]===fc[i]);used.add(j);src[i]=j});
+  idx.forEach(i=>{faces[i]=fc[i];els[i].innerHTML=FACE[fc[i]];els[i].setAttribute('aria-label',NAME(fc[i]))});
+  if(!REDUCE.matches)idx.forEach(i=>{const e=els[i],j=src[i],dx=parseFloat(els[j].style.left)-parseFloat(e.style.left),dy=parseFloat(els[j].style.top)-parseFloat(e.style.top),
+      d=Math.random()*160,du=620+Math.random()*360,r1=(Math.random()-.5)*24,r2=(Math.random()-.5)*14;
+    e._anim?.cancel();e.style.zIndex=150000+Math.floor(Math.random()*999);
+    const a=e.animate([{transform:`translate(${dx}px,${dy}px) rotate(0deg)`},{transform:`translate(${dx*.6+(Math.random()-.5)*30}px,${dy*.6+(Math.random()-.5)*30}px) rotate(${r1}deg)`,offset:.35},
+      {transform:`translate(${dx*.15}px,${dy*.15}px) rotate(${r2}deg)`,offset:.75},{transform:'none'}],{duration:du,delay:d,easing:'cubic-bezier(.4,.1,.3,1)',fill:'backwards'});
+    a.onfinish=()=>{e.style.zIndex=e.dataset.z}});
   shuffles++;SND.shuffle();hist=[];if(sel!==null){els[sel].classList.remove('sel');sel=null}note('Shuffled. Undo history starts fresh from here.');update();saveGame()}
 
 // ---- Records: every finished game is logged; plays count from a deal's first match ----
@@ -1348,7 +1518,7 @@ const cloth=(()=>{
       // repeat across the tile edges so fibres wrap seamlessly
       for(const dx of [0,-w,w])for(const dy of [0,-w,w])if(dx===0&&dy===0||x+dx>-hi&&x+dx<w+hi&&y+dy>-hi&&y+dy<w+hi)p+=d(dx,dy)}
     return svg(w,`<filter id='b'><feGaussianBlur stdDeviation='.4'/></filter><g fill='none' stroke-linecap='round' filter='url(#b)'>${p}</g>`)};
-  return {
+  return {hairs,
     baize:(seed,warm)=>({img:[hairs(260,150,seed,2.5,7),svg(260,fuzz(0,260,'1.3',2,seed,.15)),svg(700,two(2,700,'.0045',3,seed+5,.27,warm)+two(3,700,'.02 .03',2,seed+7,.12,warm))],
       sz:['260px 260px','260px 260px','700px 700px']}),
     velvet:(seed,warm)=>({img:[svg(200,two(0,200,'2.2',2,seed,.42,warm)+two(1,200,'.9',2,seed+2,.18,warm)),svg(760,two(2,760,'.006',3,seed+4,.22,warm)+two(3,760,'.016 .01',2,seed+6,.16,warm))],
@@ -1356,6 +1526,9 @@ const cloth=(()=>{
     silk:(seed,base)=>({img:[base,svg(760,two(2,760,'.004 .012',3,seed,.2))],sz:['320px 320px','760px 760px']})}
 })();
 const CLOTH={jade:cloth.baize(31),midnight:cloth.velvet(41),plum:cloth.velvet(51,1),peacock:cloth.silk(61,TEX.peacock)};
+document.documentElement.style.setProperty('--rice',cloth.hairs(300,70,77,8,26));
+// red silk brocade for the scroll's mounting: a small repeating cloud-and-lozenge figure woven in a deeper red, with a gold thread
+document.documentElement.style.setProperty('--brocade',`url("data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='22' height='22'><path d='M11 2l4 4-4 4-4-4z' fill='none' stroke='#6e1c14' stroke-width='1.2'/><path d='M0 15q3-3 5.5 0t5.5 0M11 15q3-3 5.5 0t5.5 0' fill='none' stroke='#d8a54a' stroke-opacity='.35' stroke-width='.8'/><circle cx='11' cy='6' r='.9' fill='#e2b65a' fill-opacity='.45'/></svg>")}")`);
 // Rosewood grain for the table rim: long streaks across, finer figure within
 document.documentElement.style.setProperty('--wood',nz([{f:'.0025 .16',o:3,a:.55,s:11},{f:'.006 .7',o:2,a:.3,s:12}]));
 document.documentElement.style.setProperty('--ink-tex',nz([{f:'.9',o:3,a:.35,s:71},{f:'.08',o:2,a:.22,s:72}]));
