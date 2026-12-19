@@ -120,7 +120,7 @@
 :root[data-tiles=porcelain],[data-tp=porcelain]{--bkt:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='f0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='4' seed='18' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.6 -0.2'/%3E%3C/filter%3E%3Cfilter id='f1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05' numOctaves='3' seed='19' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.45 -0.2'/%3E%3C/filter%3E%3Cfilter id='f2'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' seed='20' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.08 0'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23f0)'/%3E%3Crect width='100%' height='100%' filter='url(%23f1)'/%3E%3Crect width='100%' height='100%' filter='url(%23f2)'/%3E%3C/svg%3E");--bkg:radial-gradient(70% 45% at 30% 16%,rgba(255,255,255,.5),rgba(255,255,255,.1) 45%,rgba(255,255,255,0) 62%),radial-gradient(90% 70% at 88% 100%,rgba(0,0,30,.3),rgba(0,0,0,0) 65%)}
 body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--light),var(--tex);background-size:100% 100%,100% 100%,100% 100%,320px 320px}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overscroll-behavior:none}html{background:#0a3327}
+html,body{height:100%;overscroll-behavior:none}html{background:#1a0e09;min-height:calc(100% + var(--vgap,0px))}
 body{margin:0;background:var(--felt);color:var(--ink);font:16px/1.5 Sora,system-ui,-apple-system,sans-serif;overflow-x:clip;min-height:100dvh;touch-action:manipulation;-webkit-text-size-adjust:100%}
 /* Buttons: lacquered panels with a gold hairline; "hot" buttons are polished gold */
 :root{--hair:rgba(232,184,74,.32);--hair2:rgba(232,184,74,.6);--goldgrad:linear-gradient(180deg,#f8dc8c 0%,#e8b84a 48%,#c8932c 100%);--serif:'Cormorant Garamond','Iowan Old Style',Georgia,serif}
@@ -207,8 +207,9 @@ header{padding:calc(8px + var(--safe-top)) calc(12px + var(--safe-right)) 9px ca
 .seal{width:38px;height:38px;font-size:15px}.bt{display:none}
 .stats{gap:12px;flex:1;justify-content:center}.stat{font-size:9px;letter-spacing:.12em}.stat strong{font-size:18px}.stat .lg{display:none}.dv{height:24px}
 .tools{gap:8px}.tsep{display:none}.ib{width:40px;min-height:40px}
-.act{position:fixed;left:0;right:0;bottom:0;z-index:9999;background:var(--fascia);background-size:var(--fsz);
+.act{position:fixed;left:0;right:0;bottom:calc(-1*var(--vgap,0px));z-index:9999;background:var(--fascia);background-size:var(--fsz);
 padding:9px 12px calc(9px + var(--safe-bottom));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;box-shadow:0 -8px 24px rgba(0,0,0,.35)}
+.act::after{content:'';position:absolute;left:0;right:0;top:100%;height:120px;background:inherit}
 .act::before{content:'';position:absolute;left:0;right:0;top:-3px;height:4px;background:var(--brass);box-shadow:0 -1px 0 rgba(0,0,0,.5),0 -2px 4px rgba(0,0,0,.35)}
 .stat{padding:4px 8px 3px;min-width:0;border-radius:8px}
 .act button{flex-direction:column;justify-content:center;gap:3px;min-height:58px;font-size:12.5px;border-radius:14px;padding:0 4px}
@@ -1150,6 +1151,9 @@ function build(){
   const bd=$('board');const maxL=Math.max(...S.map(s=>s.l)),maxX=Math.max(...S.map(s=>s.x)),maxY=Math.max(...S.map(s=>s.y));
   bd.style.width=((maxX+2)*UX+maxL*LO+10)+'px';bd.style.height=((maxY+2)*UY+maxL*LO+12)+'px';
   bd.innerHTML=S.map((s,i)=>`<div class="t${alive[i]?'':' off'}" data-i="${i}" role="button" aria-label="${NAME(faces[i])}" style="--lz:${s.l};--dk:${maxL-s.l};left:${s.x*UX+(maxL-s.l)*LO}px;top:${s.y*UY+(maxL-s.l)*LO}px;z-index:${s.l*10000+s.y*100+s.x}" data-z="${s.l*10000+s.y*100+s.x}">${FACE[faces[i]]}</div>`).join('');
+  // the box the tiles actually cover (plus room for their sides and shadows), so the board is sized to the tiles, not to empty margins
+  const lx=S.map(s=>s.x*UX+(maxL-s.l)*LO),ly=S.map(s=>s.y*UY+(maxL-s.l)*LO);
+  bd._box=[Math.max(0,Math.min(...lx)-5),Math.max(0,Math.min(...ly)-5),Math.max(...lx)+46+9,Math.max(...ly)+62+9];
   els=[...bd.children];fit();trayBuild();if(dealAnim){dealAnim=false;dealIn()}}
 
 // ---- The discard tray ----
@@ -1187,15 +1191,21 @@ function dealIn(){if(REDUCE.matches)return;
     t+=span+140});
   SND.deal(snd.map(x=>x/1000))}
 
+// On iPhone, the home-screen app can report a screen shorter than it really is by the status bar's height, leaving an
+// empty strip under the bottom buttons. Measure the shortfall and use it: the bottom bar moves down into it and the board grows.
+function iosGap(){let g=0;if(navigator.standalone){const long=Math.max(screen.width,screen.height),short=Math.min(screen.width,screen.height),
+    d=(innerHeight>innerWidth?long:short)-innerHeight;if(d>10&&d<90)g=d}
+  document.documentElement.style.setProperty('--vgap',g+'px');return g}
 function fit(){
   const bd=$('board'),st=$('stage');
-  const W=parseFloat(bd.style.width),H=parseFloat(bd.style.height);
-  if(!W||!H)return;
+  const bw=parseFloat(bd.style.width),bh=parseFloat(bd.style.height);
+  if(!bw||!bh)return;
+  const [x0,y0,x1,y1]=bd._box||[0,0,bw,bh],W=x1-x0,H=y1-y0;
   const narrow=innerWidth<700;
   const vv=window.visualViewport;
-  const vh=vv?vv.height:innerHeight;
+  const vh=(vv?vv.height:innerHeight)+iosGap();
   const topY=st.getBoundingClientRect().top+(vv?vv.offsetTop:0);
-  const barH=narrow?(($('act')?.offsetHeight||70)+14):70;
+  const barH=narrow?(($('act')?.offsetHeight||70)+6):70;
   const availW=st.clientWidth;
   const mcs=getComputedStyle($('mat')),matPad=(parseFloat(mcs.paddingBottom)||0)+(parseFloat(mcs.borderBottomWidth)||0);
   const trH=($('tray').offsetHeight||0)+(parseFloat(getComputedStyle($('tray')).marginTop)||0);
@@ -1206,7 +1216,7 @@ function fit(){
   // Snap to nicer pixel values on high-DPI
   s=Math.round(s*100)/100;
   bd.style.transform=`scale(${s})`;
-  bd.style.left=((availW-W*s)/2)+'px';
+  bd.style.left=((availW-W*s)/2-x0*s)+'px';bd.style.top=(-y0*s)+'px';
   st.style.height=(H*s)+'px';
   trayLay();
 }
